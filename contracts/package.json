@@ -7,6 +7,7 @@
 		"./rocketh/*": "./dist/rocketh/*",
 		"./artifacts/*": "./dist/generated/artifacts/*",
 		"./abis/*": "./dist/generated/abis/*",
+		"./verity/artifacts/*": "./dist/verity/artifacts/*",
 		"./deployments/*": "./deployments/*",
 		"./src/*": "./src/*"
 	},
@@ -79,6 +80,7 @@
 		"lint": "slippy \"src/**/*.sol\" \"test/solidity/**/*.sol\"",
 		"verity:setup": "sh verity/setup.sh",
 		"verity": "sh verity/check.sh",
+		"verity:compile": "sh verity/compile.sh",
 		"---------------------- PRODUCTION ---------------------- ": "",
 		"docgen": "ldenv -m default pnpm run deploy @@MODE --save-deployments true --skip-prompts ~~ pnpm rocketh-doc -e @@MODE --except-suffix _Implementation,_Proxy,_Router,_Route ~~ @@",
 		"execute": "ldenv -n HARDHAT_NETWORK tsx @@",

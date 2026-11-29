@@ -39,7 +39,7 @@ This template is organized as a monorepo, making it easy to:
 │   │   └── environment.ts        # Environment setup for tests/scripts
 │   ├── scripts/                  # Utility scripts
 │   ├── test/                     # TypeScript tests
-│   ├── verity/                   # Lean proofs about src/ (Verity, opt-in)
+│   ├── verity/                   # Lean proofs about src/, and contracts written in Lean (Verity)
 │   └── lakefile.lean             # Lean package for verity/
 ├── AGENTS.md                     # Guide for coding agents
 ├── package.json                  # Root monorepo configuration
@@ -314,6 +314,8 @@ pnpm contracts:lint
 pnpm contracts:verity:setup
 pnpm contracts:verity
 ```
+
+It also shows the other direction: `OwnedCounter` is written in Lean (`contracts/verity/Native/`), proved there, and compiled by Verity to EVM bytecode, which the template deploys and tests like the Solidity contracts. `pnpm contracts:verity:compile` regenerates its committed artifact.
 
 See [contracts/verity/README.md](contracts/verity/README.md) for what is proved, what is trusted, and how to add a contract.
 

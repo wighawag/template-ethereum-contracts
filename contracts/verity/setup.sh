@@ -23,6 +23,10 @@ test -d node_modules/@rocketh/proxy || {
 lake exe cache get >/dev/null
 echo "Mathlib cache ready"
 
+# EVMYulLean (a Verity dependency) clones two C hash libraries the first time
+# it builds; fetch them now, so later builds need no network.
+lake build evmyul/cloneSha2 evmyul/cloneKeccak256 >/dev/null
+
 # Same solc release as hardhat.config.ts; the import never downloads a compiler.
 python3 .lake/packages/verity/scripts/setup_solc_import.py \
 	--version 0.8.28 --output .lake/solidity-import/solc-0.8.28

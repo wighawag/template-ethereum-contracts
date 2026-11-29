@@ -12,6 +12,8 @@ import {
 	addNetworksFromEnv,
 	addNetworksFromKnownList,
 } from 'hardhat-deploy/helpers';
+// Contracts written in Lean with Verity (verity/compile.sh), not compiled by Hardhat
+import * as verityArtifacts from './verity/artifacts/index.js';
 
 const config: HardhatUserConfig = {
 	plugins: [
@@ -99,6 +101,8 @@ const config: HardhatUserConfig = {
 	},
 	externalArtifacts: {
 		modules: ['@rocketh/proxy/artifacts'],
+		// lets Hardhat decode calls and reverts of the Verity contracts
+		resolver: async () => Object.values(verityArtifacts),
 	},
 };
 

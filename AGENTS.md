@@ -1,6 +1,6 @@
 # Agent guide
 
-A pnpm monorepo. The `contracts/` package holds the Solidity (`contracts/src/`), Hardhat 3 with hardhat-deploy and rocketh (`contracts/deploy/`, `contracts/rocketh/`), Solidity and TypeScript tests (`contracts/test/`), and Lean proofs about the Solidity (`contracts/verity/`). `README.md` documents the commands.
+A pnpm monorepo. The `contracts/` package holds the Solidity (`contracts/src/`), Hardhat 3 with hardhat-deploy and rocketh (`contracts/deploy/`, `contracts/rocketh/`), Solidity and TypeScript tests (`contracts/test/`), Lean proofs about the Solidity (`contracts/verity/`), and contracts written directly in Lean with Verity (`contracts/verity/Native/`). `README.md` documents the commands.
 
 ## Checks
 
@@ -9,7 +9,7 @@ A pnpm monorepo. The `contracts/` package holds the Solidity (`contracts/src/`),
 
 ## Formal verification with Verity
 
-The Solidity stays the source of truth. `solidity_import` (in `contracts/verity/<Contract>/Import.lean`) runs solc on `contracts/src/` and turns selected functions into a Lean model; theorems in `Proof.lean` are about that model. Verity's own agent docs: https://veritylang.com/llms.txt (index), https://veritylang.com/skill.md (workflow), https://veritylang.com/solidity-import-reference.md (directive, limits, diagnostics). Append `.md` to any veritylang.com docs URL for raw Markdown. Note that `skill.md` is written for the Verity repository itself: its `Contracts/<Name>/`, `scripts/generate_contract.py` and native-authoring steps do not apply here. This repository only imports Solidity.
+The Solidity stays the source of truth. `solidity_import` (in `contracts/verity/<Contract>/Import.lean`) runs solc on `contracts/src/` and turns selected functions into a Lean model; theorems in `Proof.lean` are about that model. Verity's own agent docs: https://veritylang.com/llms.txt (index), https://veritylang.com/skill.md (workflow), https://veritylang.com/solidity-import-reference.md (directive, limits, diagnostics). Append `.md` to any veritylang.com docs URL for raw Markdown. Note that `skill.md` is written for the Verity repository itself: its `Contracts/<Name>/` layout, `scripts/generate_contract.py` and `Contracts/Specs.lean` registration do not apply here (see "Contracts written in Verity" below).
 
 ### Rules
 
@@ -26,6 +26,12 @@ The Solidity stays the source of truth. `solidity_import` (in `contracts/verity/
 3. State the claim in `Spec.lean` as a `Prop`, over the model run through `Spec.call` (scalar parameters are read from bindings named after the Solidity parameter, `string`/`bytes` from ABI calldata).
 4. Prove it in `Proof.lean`. For a claim over every state, cut the body (`List.take`/`drop` or `splitAfter`), execute the prefix with `simp` over `execStmtList`, `execStmt`, `evalExpr` (see `guard_reverts`), and join with `exec_append`. For concrete scenarios, `decide +kernel`. Verity's lemmas are in `Compiler.SolidityImport.Proofs`; https://github.com/lfglabs-dev/morpho-midnight-verity is a complete worked example.
 5. Add the theorem to `AxiomAudit.lean` and run `pnpm contracts:verity`.
+
+### Contracts written in Verity
+
+- `contracts/verity/Native/<Name>/<Name>.lean` declares `verity_contract <Name>` inside `namespace Native`; `Spec.lean` states claims over every `ContractState` as exact equations on `(f).run s`, `Proofs.lean` proves them (`verity_unfold f` then `simp`, see `OwnedCounter`). Language reference: https://veritylang.com/edsl.md, limits: https://veritylang.com/capabilities.md.
+- `pnpm contracts:verity:compile` regenerates `contracts/verity/artifacts/<Name>.ts` (Lean to Yul to bytecode). These are committed and used by `deploy/` and `test/js/`; never edit them by hand, recompile and commit them with the contract change. CI fails when they are stale.
+- Keep `--deny-unsafe` and `--deny-axiomatized-primitives` in `compile.sh`; read `.lake/verity-out/trust-report.json` before claiming a property of the deployed code.
 
 ### Cost
 

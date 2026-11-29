@@ -28,3 +28,5 @@ purgatory.db
 package.tgz
 # lean / verity
 .lake/
+# compiled from verity/Native by verity/compile.sh, committed
+!verity/artifacts

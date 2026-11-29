@@ -26,6 +26,7 @@ docs
 # lean / verity
 .lake/
 lake-manifest.json
+verity/artifacts
 
 .vscode/*
 !*.default

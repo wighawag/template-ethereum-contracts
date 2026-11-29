@@ -4,7 +4,7 @@ name: Verity
 
 on:
   push:
-    branches: [main]
+    branches: [main, verity-native] # TEMP: verity-native, to test before merging
     paths:
       - 'contracts/src/**'
       - 'contracts/verity/**'
@@ -69,3 +69,11 @@ jobs:
 
       - name: Build imports and proofs, axiom audit
         run: pnpm contracts:verity
+
+      # The committed artifacts (deployed and tested by Hardhat) must be what
+      # the Lean contracts compile to.
+      - name: Compile Verity contracts, check committed artifacts
+        run: |
+          pnpm contracts:verity:compile
+          git diff --exit-code -- contracts/verity/artifacts
+          test -z "$(git status --porcelain -- contracts/verity/artifacts)"

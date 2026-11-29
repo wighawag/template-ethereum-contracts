@@ -25,5 +25,5 @@ input_dir soliditySources where
 @[default_target]
 lean_lib «ContractProofs» where
   srcDir := "verity"
-  globs := #[.submodules `GreetingsRegistry]
+  globs := #[.submodules `GreetingsRegistry, .submodules `Native]
   needs := #[soliditySources]

@@ -14,5 +14,5 @@
 		"rootDir": ".",
 		"types": ["node"]
 	},
-	"include": ["deploy", "generated", "hardhat.config.ts"]
+	"include": ["deploy", "generated", "verity/artifacts", "hardhat.config.ts"]
 }
