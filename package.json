@@ -21,6 +21,8 @@
     "contracts:fork:deploy": "ldenv pnpm run --filter ./contracts fork:deploy @@MODE @@",
     "contracts:test": "ldenv pnpm run --filter ./contracts test",
     "contracts:lint": "pnpm --filter ./contracts lint",
+    "contracts:verity:setup": "pnpm --filter ./contracts verity:setup",
+    "contracts:verity": "pnpm --filter ./contracts verity",
     "contracts:execute": "ldenv pnpm run --filter ./contracts execute @@MODE @@",
     "contracts:fork:execute": "ldenv pnpm run --filter ./contracts fork:execute @@MODE @@",
     "contracts:verify": "ldenv pnpm run --filter ./contracts verify @@MODE @@",

@@ -77,6 +77,8 @@
 		"format:check": "prettier --check .",
 		"format": "prettier --write .",
 		"lint": "slippy \"src/**/*.sol\" \"test/solidity/**/*.sol\"",
+		"verity:setup": "sh verity/setup.sh",
+		"verity": "sh verity/check.sh",
 		"---------------------- PRODUCTION ---------------------- ": "",
 		"docgen": "ldenv -m default pnpm run deploy @@MODE --save-deployments true --skip-prompts ~~ pnpm rocketh-doc -e @@MODE --except-suffix _Implementation,_Proxy,_Router,_Route ~~ @@",
 		"execute": "ldenv -n HARDHAT_NETWORK tsx @@",

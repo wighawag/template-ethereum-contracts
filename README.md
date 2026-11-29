@@ -38,7 +38,10 @@ This template is organized as a monorepo, making it easy to:
 │   │   ├── deploy.ts             # Deploy script setup
 │   │   └── environment.ts        # Environment setup for tests/scripts
 │   ├── scripts/                  # Utility scripts
-│   └── test/                     # TypeScript tests
+│   ├── test/                     # TypeScript tests
+│   ├── verity/                   # Lean proofs about src/ (Verity, opt-in)
+│   └── lakefile.lean             # Lean package for verity/
+├── AGENTS.md                     # Guide for coding agents
 ├── package.json                  # Root monorepo configuration
 └── pnpm-workspace.yaml           # PNPM workspace definition
 ```
@@ -302,6 +305,17 @@ Solidity linting is configured with [slippy](https://github.com/astrodevs-labs/s
 ```bash
 pnpm contracts:lint
 ```
+
+## Formal Verification (Verity)
+
+`contracts/verity/` proves properties of the Solidity in `contracts/src/` in Lean, with [Verity](https://veritylang.com)'s Solidity importer: the Solidity stays the source of truth, Verity turns the selected functions into a Lean model, and `lake build` checks the theorems about it. For example, `setMessage("")` is proved to revert with `InvalidMessage()` for every storage state and sender. It is opt-in and needs [elan](https://github.com/leanprover/elan):
+
+```bash skip
+pnpm contracts:verity:setup
+pnpm contracts:verity
+```
+
+See [contracts/verity/README.md](contracts/verity/README.md) for what is proved, what is trusted, and how to add a contract.
 
 ## Publishing & Consuming Contracts
 

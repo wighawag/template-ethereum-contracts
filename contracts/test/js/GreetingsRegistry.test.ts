@@ -119,7 +119,7 @@ describe('GreetingsRegistry', function () {
 					account: user,
 					gas: 1000000n,
 				}),
-			).toBeRejectedWith(`custom error 'InvalidMessage("")'`);
+			).toBeRejectedWith(`custom error 'InvalidMessage()'`);
 		});
 	});
 });

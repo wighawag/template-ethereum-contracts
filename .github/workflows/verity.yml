@@ -1,0 +1,73 @@
+# Lean proofs about contracts/src (contracts/verity/README.md).
+# Delete this file together with contracts/verity/ if you do not use them.
+name: Verity
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'contracts/src/**'
+      - 'contracts/verity/**'
+      - 'contracts/lakefile.lean'
+      - 'contracts/lake-manifest.json'
+      - 'contracts/lean-toolchain'
+      - 'contracts/remappings.txt'
+      - '.github/workflows/verity.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'contracts/src/**'
+      - 'contracts/verity/**'
+      - 'contracts/lakefile.lean'
+      - 'contracts/lake-manifest.json'
+      - 'contracts/lean-toolchain'
+      - 'contracts/remappings.txt'
+      - '.github/workflows/verity.yml'
+  workflow_dispatch:
+
+jobs:
+  verity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 10.28.1
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      # The import reads @rocketh/proxy from node_modules, as Hardhat does.
+      - name: Install dependencies
+        run: pnpm install --ignore-scripts
+
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      # Clones the pinned Lake packages, downloads Mathlib's prebuilt cache and
+      # the pinned solc.
+      - name: Setup Verity
+        run: pnpm contracts:verity:setup
+
+      # Verity's importer is not in Mathlib's cache and takes long to compile:
+      # keep its build outputs between runs (restored into the fresh clones).
+      - name: Cache Verity build
+        uses: actions/cache@v4
+        with:
+          path: |
+            contracts/.lake/packages/verity/.lake
+            contracts/.lake/packages/evmyul/.lake
+          key: verity-build-${{ hashFiles('contracts/lake-manifest.json', 'contracts/lean-toolchain') }}
+
+      - name: Build imports and proofs, axiom audit
+        run: pnpm contracts:verity

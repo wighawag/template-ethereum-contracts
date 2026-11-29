@@ -23,6 +23,10 @@ cache
 artifacts
 docs
 
+# lean / verity
+.lake/
+lake-manifest.json
+
 .vscode/*
 !*.default
 #############################################
