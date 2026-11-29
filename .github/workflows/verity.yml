@@ -4,7 +4,7 @@ name: Verity
 
 on:
   push:
-    branches: [main, verity] # TEMP: verity, to test before merging
+    branches: [main]
     paths:
       - 'contracts/src/**'
       - 'contracts/verity/**'
