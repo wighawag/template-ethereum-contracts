@@ -1,14 +1,16 @@
 # Ethereum Smart Contract Development Template
 
-A production-ready template for developing EVM smart contracts using [Hardhat v3](https://hardhat.org/) and [hardhat-deploy v2](https://rocketh.dev/hardhat-deploy/) with the [rocketh](https://rocketh.dev/documentation/) deployment system.
+A template for developing EVM smart contracts with [Foundry](https://getfoundry.sh) (`forge` compiles and tests, `anvil` is the local node) and the [rocketh](https://rocketh.dev/documentation/) deployment system, through [`@rocketh/forge`](https://github.com/wighawag/rocketh/blob/main/packages/rocketh-forge/README.md).
 
-The documentation of what this template uses is at [rocketh.dev/hardhat-deploy](https://rocketh.dev/hardhat-deploy/), whose guides are written from this template.
+> This is the `spike/forge` branch: the `main` branch of this template uses Hardhat 3 and hardhat-deploy. `@rocketh/forge` is not published yet, so it is installed from the tarballs in `vendor/rocketh/` (see [SPIKE-NOTES.md](SPIKE-NOTES.md)).
+
+The documentation of what this template uses is at [rocketh.dev/documentation](https://rocketh.dev/documentation/), see [Get started without Hardhat](https://rocketh.dev/documentation/getting-started/) in particular.
 
 ## Why This Template?
 
-### hardhat-deploy + rocketh vs Ignition
+### forge + rocketh
 
-While Hardhat's official [Ignition](https://hardhat.org/ignition) plugin offers a robust deployment system, it comes with a rigid DSL that limits flexibility. This template uses **hardhat-deploy + rocketh** which provides:
+Foundry deploys with `forge script`, whose deploy logic is Solidity run in a simulated EVM before it is broadcast. This template keeps forge for what it does best (compiling, testing, fuzzing) and deploys with **rocketh**, which provides:
 
 - **Hot Contract Replacement (HCR)**: The equivalent of HMR (Hot Module Replacement) for smart contracts. Edit your contracts and see changes live while developing your app or game. This uses proxy patterns with a set of conventions to make it work seamlessly (see [Development workflow](https://rocketh.dev/hardhat-deploy/development-workflow/)).
 - **Intuitive Deployment Scripts**: Write deployment logic in plain TypeScript.
@@ -30,15 +32,20 @@ This template is organized as a monorepo, making it easy to:
 .
 ├── contracts/                    # Smart contracts package
 │   ├── src/                      # Solidity source files
-│   ├── deploy/                   # Deployment scripts
-│   ├── deployments/              # Deployment artifacts per network
-│   ├── generated/                # Auto-generated artifacts and ABIs
+│   ├── deploy/                   # Deployment scripts (TypeScript, run by rocketh)
+│   ├── deployments/              # Deployment records per environment
+│   ├── generated/                # Typed artifacts and ABIs, and the Solidity accessors (not committed)
 │   ├── rocketh/                  # Rocketh configuration
-│   │   ├── config.ts             # Account & extension configuration
+│   │   ├── config.ts             # Accounts, environments & extensions
 │   │   ├── deploy.ts             # Deploy script setup
 │   │   └── environment.ts        # Environment setup for tests/scripts
-│   ├── scripts/                  # Utility scripts
-│   └── test/                     # TypeScript tests
+│   ├── script/                   # forge scripts (Solidity)
+│   ├── scripts/                  # TypeScript scripts
+│   ├── test/solidity/            # forge tests
+│   ├── test/js/                  # TypeScript tests (on anvil)
+│   ├── foundry.toml              # forge configuration
+│   └── remappings.txt            # npm packages forge imports from
+├── vendor/rocketh/               # @rocketh/forge and @rocketh/node, unpublished, as tarballs
 ├── package.json                  # Root monorepo configuration
 └── pnpm-workspace.yaml           # PNPM workspace definition
 ```
@@ -49,6 +56,7 @@ This template is organized as a monorepo, making it easy to:
 
 - [Node.js](https://nodejs.org/) (v22+)
 - [pnpm](https://pnpm.io/)
+- [Foundry](https://getfoundry.sh) (`forge` and `anvil` on the `PATH`)
 
 ### Installation
 
@@ -58,6 +66,18 @@ pnpm i
 
 We also recommend installing [Zellij](https://zellij.dev/) for an optimal development experience with `pnpm start`.
 
+## The forge flow
+
+Contracts are compiled and tested by forge; deploy scripts are TypeScript, run by rocketh. `@rocketh/forge` (its `rocketh-forge` command) is the bridge, in both directions:
+
+1. `forge build --skip test --skip script` compiles `src/` into `out/`. Tests and scripts are skipped because they import `generated/solidity/`, which does not exist yet on a fresh clone.
+2. `rocketh-forge artifacts --mode typescript` turns `out/` into typed artifacts, `generated/artifacts/` and `generated/abis/`: the same modules hardhat-deploy generates for a Hardhat project, so `deploy/` and `rocketh/` import `artifacts.GreetingsRegistry` as before. `pnpm compile` is these two steps.
+3. `rocketh -e <environment>` runs `deploy/` against the environment's node (`anvil` for `localhost`), and records the deployments in `deployments/<environment>/`. `pnpm deploy <environment>` (`pnpm run deploy` inside `contracts/`, since `pnpm deploy` is a pnpm command).
+4. `rocketh-forge solidity` runs `deploy/` on a fresh anvil (chain 31337, started and stopped for the run), takes its state as the **fixture**, and writes `generated/solidity/Deployments.g.sol`: a `Deployer` with one typed accessor per deployment, so a forge test or script reads `getDeployer().GreetingsRegistry()`. `pnpm fixture` runs it.
+5. `forge test` runs the tests. A test that calls `getDeployer()` starts from the fixture, which is what your deploy scripts deploy; `ROCKETH_ENVIRONMENT=<environment> forge test --fork-url <its node>` runs the same tests against a deployment rocketh recorded.
+
+Run steps 1, 2 and 4 again when a contract or a deploy script changes. A test reading a fixture older than the contracts fails in `setUp()` with the command to run.
+
 ## Usage
 
 ### Compile Contracts
@@ -66,11 +86,11 @@ We also recommend installing [Zellij](https://zellij.dev/) for an optimal develo
 pnpm contracts:compile
 ```
 
-This runs both Solidity and TypeScript compilation.
+This runs `forge build` and `rocketh-forge artifacts`.
 
 ### Watch Mode (Auto-Rebuild)
 
-Run in a separate terminal for automatic recompilation on changes. Together with the redeploy watcher of the contracts package (`pnpm deploy:watch localhost --ts ./exports/deployments.ts` in `contracts/`, which `pnpm start` runs for you), this is Hot Contract Replacement, see [Development workflow](https://rocketh.dev/hardhat-deploy/development-workflow/):
+Run in a separate terminal for automatic recompilation on changes. Together with the redeploy watcher of the contracts package (`pnpm deploy:watch localhost --ts ./exports/deployments.ts` in `contracts/`, which `pnpm start` runs for you), this is Hot Contract Replacement, see [Development workflow](https://rocketh.dev/hardhat-deploy/development-workflow/) (written for hardhat-deploy, the watcher works the same on anvil):
 
 > async: `run this in a separate terminal`
 
@@ -84,14 +104,14 @@ pnpm contracts:compile:watch
 pnpm contracts:test
 ```
 
-This runs both:
+This compiles, makes the fixture (`rocketh-forge solidity`), and runs both:
 
-- **Solidity tests** (forge-style, using `forge-std`)
-- **TypeScript tests** (using Node.js test runner with `earl` assertions)
+- **Solidity tests** (`forge test`, using `forge-std`): unit tests that construct the contract themselves, and tests of the deployment that read it from the fixture through `getDeployer()`
+- **TypeScript tests** (Node.js test runner with `earl` assertions): the deploy scripts run on an anvil the test starts and stops, and the tests use rocketh's `read` / `execute` as an app would
 
 ### Local Development
 
-Start a local Ethereum node:
+Start a local Ethereum node (anvil):
 
 > async: `run this in a separate terminal`
 
@@ -107,33 +127,60 @@ pnpm contracts:deploy localhost --skip-prompts
 
 ### Deploy to Networks
 
-1. Configure your environment variables in `.env.local`:
+1. Declare the network in [`contracts/rocketh/config.ts`](contracts/rocketh/config.ts): an environment naming its chain, its endpoint, and a key for each account that signs there (`sepolia` is already declared):
+
+```typescript skip
+accounts: {
+  deployer: { default: 0, sepolia: `privateKey:${process.env.DEPLOYER_PRIVATE_KEY}` },
+},
+environments: { sepolia: { chain: 11155111 } },
+chains: { 11155111: { rpcUrl: process.env.ETH_NODE_URI_sepolia } },
+```
+
+2. Configure your environment variables in `contracts/.env.<network>.local` (ldenv loads it for that network):
 
 ```bash skip
-MNEMONIC_<network>="your mnemonic phrase"
+ETH_NODE_URI_sepolia=<endpoint-url>
+DEPLOYER_PRIVATE_KEY=0x<private key>
 ETHERSCAN_API_KEY=<api-key>  # For verification
 ```
 
-Or use Hardhat's secret store for sensitive data.
-
-2. Deploy:
+3. Deploy:
 
 ```bash skip
 pnpm contracts:deploy <network>
 ```
 
+To rehearse on a fork first, start anvil forking the network, and deploy to it as a fork (records are read, not written):
+
+> async: `run this in a separate terminal`
+
+```bash skip
+pnpm contracts:node:fork sepolia
+```
+
+```bash skip
+pnpm contracts:fork:deploy sepolia
+```
+
 ### Execute Scripts
 
-Run scripts against a deployed contract:
+Run TypeScript scripts against a deployed contract:
 
 ```bash skip
 pnpm contracts:execute <network> scripts/setMessage.ts "hello"
 ```
 
-Or execute in a forked environment:
+Or execute in a forked environment (against `pnpm contracts:node:fork <network>`):
 
 ```bash skip
 pnpm contracts:fork:execute <network> scripts/setMessage.ts "Hello world"
+```
+
+Or run a forge script, which finds the contract by name through `getDeployer()` (needs `pnpm contracts:fixture` once; forge signs with its own key options, not with rocketh's named accounts):
+
+```bash skip
+pnpm contracts:script <network> script/SetMessage.s.sol --sig "run(string)" "hello" --broadcast --private-key <key>
 ```
 
 ### Verify Contracts
@@ -154,8 +201,8 @@ pnpm start
 
 This launches:
 
-- A local Ethereum node
-- Auto-compilation on file changes
+- A local Ethereum node (anvil)
+- Auto-compilation on file changes (forge build and typed artifacts)
 - Auto-deployment on changes
 - Auto-testing on changes
 - An interactive shell for running scripts
@@ -169,8 +216,8 @@ Configure accounts in [`contracts/rocketh/config.ts`](contracts/rocketh/config.t
 ```typescript skip
 export const config = {
   accounts: {
-    deployer: { default: 0 }, // First account from mnemonic
-    admin: { default: 1 }, // Second account
+    deployer: { default: 0 }, // the node's first account (anvil's)
+    admin: { default: 1 }, // its second
   },
   // ...
 } as const satisfies UserConfig;
@@ -178,11 +225,16 @@ export const config = {
 
 ### Network Configuration
 
-Networks are configured in [`contracts/hardhat.config.ts`](contracts/hardhat.config.ts) using helper functions (see [Networks and accounts from the environment](https://rocketh.dev/hardhat-deploy/networks/)):
+Networks are environments in [`contracts/rocketh/config.ts`](contracts/rocketh/config.ts), each naming its chain, with the chain's endpoint under `chains` (see [Environments and chains](https://rocketh.dev/documentation/environments/)). An environment is declared explicitly: there is no list of known networks to pick from.
 
-- `addNetworksFromEnv()`: Auto-configure networks from `ETH_NODE_URI_*` environment variables
-- `addNetworksFromKnownList()`: Add configurations for well-known networks
-- `addForkConfiguration()`: Enable forking mode via `HARDHAT_FORK` env var
+### forge Configuration
+
+[`contracts/foundry.toml`](contracts/foundry.toml) sets what the rocketh side relies on:
+
+- `optimizer` on: the deployments are made from this build, and the fixture with it;
+- `use_literal_content = true`: the solc metadata, which rocketh records with each deployment, keeps the sources, which `rocketh-verify` submits to block explorers;
+- `fs_permissions` to read `./generated` and `./deployments`: the generated Solidity reads the fixture and the deployment records at test time;
+- `libs = ["node_modules"]`, with [`remappings.txt`](contracts/remappings.txt): dependencies (`forge-std`, `@rocketh/proxy`) are npm packages, not git submodules.
 
 ### Rocketh Extensions
 
@@ -241,21 +293,20 @@ export default deployScript(
 
 ### TypeScript Tests
 
-Located in `contracts/test/`, using Node.js test runner and `earl` assertions (see [Tests with Hardhat fixtures](https://rocketh.dev/hardhat-deploy/tests/)):
+Located in `contracts/test/js/`, using Node.js test runner and `earl` assertions. `setupFixtures` (in `test/js/utils/`) starts an anvil on a free port (with `anvilFixtureChain` from `@rocketh/forge`), runs the deploy scripts on it once, and gives each test that state back with `evm_snapshot` / `evm_revert`:
 
 ```typescript skip
 import { expect } from "earl";
-import { describe, it } from "node:test";
-import { network } from "hardhat";
+import { after, describe, it } from "node:test";
 import { setupFixtures } from "./utils/index.js";
 
-const { provider, networkHelpers } = await network.connect();
-const { deployAll } = setupFixtures(provider);
+const { loadFixture, close } = await setupFixtures();
 
 describe("GreetingsRegistry", function () {
+  after(close);
+
   it("should set and retrieve messages", async function () {
-    const { env, GreetingsRegistry, unnamedAccounts } =
-      await networkHelpers.loadFixture(deployAll);
+    const { env, GreetingsRegistry, unnamedAccounts } = await loadFixture();
 
     const greeter = unnamedAccounts[0];
     await env.execute(GreetingsRegistry, {
@@ -275,11 +326,11 @@ describe("GreetingsRegistry", function () {
 
 ### Solidity Tests
 
-Located alongside contracts with `.t.sol` extension, using forge-std:
+Located in `contracts/test/solidity/` with the `.t.sol` extension, using forge-std. A unit test constructs the contract itself:
 
 ```solidity
 import {Test} from "forge-std/Test.sol";
-import {GreetingsRegistry} from "./GreetingsRegistry.sol";
+import {GreetingsRegistry} from "src/GreetingsRegistry/GreetingsRegistry.sol";
 
 contract GreetingsRegistryTest is Test {
     GreetingsRegistry internal registry;
@@ -294,6 +345,35 @@ contract GreetingsRegistryTest is Test {
     }
 }
 ```
+
+A test of the deployment reads it by name from what `rocketh-forge solidity` generated: the proxy's accessor returns the implementation's contract at the proxy's address, and `GreetingsRegistry_Proxy()` the proxy itself, typed with an interface generated from its ABI (see [GreetingsRegistryDeployment.t.sol](contracts/test/solidity/GreetingsRegistry/GreetingsRegistryDeployment.t.sol)):
+
+```solidity
+import {Test} from "forge-std/Test.sol";
+import {GreetingsRegistry} from "src/GreetingsRegistry/GreetingsRegistry.sol";
+import {Deployer, getDeployer} from "../../../generated/solidity/Deployments.g.sol";
+
+contract GreetingsRegistryDeploymentTest is Test {
+    Deployer internal deployer;
+
+    function setUp() public {
+        deployer = getDeployer(); // the fixture, under a plain `forge test`
+    }
+
+    function test_proxyIsOwnedByAdmin() public view {
+        assertEq(deployer.GreetingsRegistry_Proxy().owner(), 0x70997970C51812dc3A010C7d01b50e0d17dc79C8);
+    }
+
+    function test_storesTheMessageForTheCaller() public {
+        GreetingsRegistry registry = deployer.GreetingsRegistry();
+        vm.prank(address(1));
+        registry.setMessage("hello world");
+        assertEq(registry.messages(address(1)), "hello world");
+    }
+}
+```
+
+An accessor is an external call (to the `RockethDeployer` the generated code places), so call it before `vm.prank` or `vm.expectRevert`, which apply to the next call.
 
 ## Linting
 
@@ -343,7 +423,7 @@ import GreetingsRegistry from "template-ethereum-contracts/deployments/sepolia/G
 pnpm contracts:build
 ```
 
-To see exactly what a consumer installs, `pnpm contracts:pack` builds the package and writes it as `contracts/package.tgz`, the file `npm publish` would upload.
+To see exactly what a consumer installs, `pnpm contracts:pack` builds the package and writes it as `contracts/package.tgz`, the file `npm publish` would upload. The published artifacts and ABIs are the ones `rocketh-forge artifacts` generated.
 
 ### Dependencies of the Published Package
 
@@ -356,18 +436,14 @@ Anything else stays a `devDependency`. When you add an extension in `contracts/r
 
 ## Environment Variables
 
-| Variable                 | Description                                   |
-| ------------------------ | --------------------------------------------- |
-| `ETH_NODE_URI_<network>` | RPC endpoint for the network                  |
-| `MNEMONIC_<network>`     | Mnemonic for account derivation               |
-| `MNEMONIC`               | Fallback mnemonic if network-specific not set |
-| `ETHERSCAN_API_KEY`      | API key for contract verification             |
+| Variable                 | Description                                                                                           |
+| ------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `ETH_NODE_URI_<network>` | RPC endpoint for the network, read in `rocketh/config.ts` (and by `pnpm script` for forge)            |
+| `DEPLOYER_PRIVATE_KEY`   | The deployer's key on a real network, in `.env.<network>.local`, read in `rocketh/config.ts`          |
+| `ETHERSCAN_API_KEY`      | API key for contract verification                                                                     |
+| `ROCKETH_ENVIRONMENT`    | Which deployments `getDeployer()` reads in a forge test or script (default: the fixture on chain 31337) |
 
-Set `SECRET` as the value to use Hardhat's secret store:
-
-```bash skip
-ETH_NODE_URI_mainnet=SECRET  # Uses configVariable('SECRET_ETH_NODE_URI_mainnet')
-```
+There is no mnemonic support and no secret store: rocketh signs with the `privateKey` protocol of `@rocketh/signer`, or with any signer protocol you register (see [Named accounts and signers](https://rocketh.dev/documentation/named-accounts/)).
 
 ## Adding a Web Frontend
 
