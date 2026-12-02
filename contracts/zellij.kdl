@@ -4,20 +4,20 @@ layout {
 			args "-c" "${SHELL-bash}"
 		}
 		pane split_direction="vertical" {
-			pane name="local node" command="pnpm"  {
+			pane name="local node (anvil)" command="pnpm"  {
 				args "node:local"
 			}
-			pane name="watch and compile" command="pnpm"  {
+			pane name="watch, forge build and rocketh-forge artifacts" command="pnpm"  {
 				args "compile:watch"
 			}
 			pane name="watch and deploy" command="pnpm"  {
 				// the export target is mandatory: rocketh-export fails when given no --ts/--js/--json.
-				// keep it OUT of the watched folders (generated, deploy) or the watcher re-triggers itself.
+				// keep it OUT of the watched folders (generated/artifacts, deploy) or the watcher re-triggers itself.
 				args "deploy:watch" "localhost" "--ts" "./exports/deployments.ts"
 			}
 		}
 		pane split_direction="vertical" {
-			pane name="test" command="pnpm" {
+			pane name="test (fixture, forge test, TS tests)" command="pnpm" {
 				args "test:watch"
 			}
 		}
