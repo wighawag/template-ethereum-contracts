@@ -1,16 +1,15 @@
 import {expect} from 'earl';
-import {describe, it} from 'node:test';
-import {network} from 'hardhat';
+import {after, describe, it} from 'node:test';
 import {setupFixtures} from './utils/index.js';
 
-const {provider, networkHelpers} = await network.create();
-const {deployAll} = setupFixtures(provider);
+const {loadFixture, close} = await setupFixtures();
 
 describe('GreetingsRegistry', function () {
+	after(close);
+
 	describe('messages', function () {
 		it('should return empty string for accounts that have not set a message', async function () {
-			const {env, GreetingsRegistry, unnamedAccounts} =
-				await networkHelpers.loadFixture(deployAll);
+			const {env, GreetingsRegistry, unnamedAccounts} = await loadFixture();
 			const user = unnamedAccounts[0];
 
 			const message = await env.read(GreetingsRegistry, {
@@ -24,8 +23,7 @@ describe('GreetingsRegistry', function () {
 
 	describe('setMessage', function () {
 		it('should store the message for the caller', async function () {
-			const {env, GreetingsRegistry, unnamedAccounts} =
-				await networkHelpers.loadFixture(deployAll);
+			const {env, GreetingsRegistry, unnamedAccounts} = await loadFixture();
 			const prefix = GreetingsRegistry.linkedData!.prefix;
 			const greetingToSet = 'hello world';
 			const greeter = unnamedAccounts[0];
@@ -46,8 +44,7 @@ describe('GreetingsRegistry', function () {
 		});
 
 		it('should allow different users to set different messages', async function () {
-			const {env, GreetingsRegistry, unnamedAccounts} =
-				await networkHelpers.loadFixture(deployAll);
+			const {env, GreetingsRegistry, unnamedAccounts} = await loadFixture();
 			const prefix = GreetingsRegistry.linkedData!.prefix;
 			const user1 = unnamedAccounts[0];
 			const user2 = unnamedAccounts[1];
@@ -80,8 +77,7 @@ describe('GreetingsRegistry', function () {
 		});
 
 		it('should allow updating an existing message', async function () {
-			const {env, GreetingsRegistry, unnamedAccounts} =
-				await networkHelpers.loadFixture(deployAll);
+			const {env, GreetingsRegistry, unnamedAccounts} = await loadFixture();
 			const user = unnamedAccounts[0];
 			const prefix = GreetingsRegistry.linkedData!.prefix;
 			const initialMessage = 'initial greeting';
@@ -108,18 +104,25 @@ describe('GreetingsRegistry', function () {
 		});
 
 		it('should revert when setting an empty message', async function () {
-			const {env, GreetingsRegistry, unnamedAccounts} =
-				await networkHelpers.loadFixture(deployAll);
+			const {env, GreetingsRegistry, unnamedAccounts} = await loadFixture();
 			const user = unnamedAccounts[0];
 
+			// On anvil the transaction is mined and reverts, and rocketh reports its status, not
+			//  the revert reason (Hardhat's in-process network threw with the reason instead).
 			await expect(
 				env.execute(GreetingsRegistry, {
 					functionName: 'setMessage',
 					args: [''],
 					account: user,
-					gas: 1000000n,
 				}),
-			).toBeRejectedWith(`custom error 'InvalidMessage("")'`);
+			).toBeRejectedWith('did not succeed');
+
+			// the reason, from a simulation of the same call
+			await expect(
+				env.viem.getContract(GreetingsRegistry).simulate.setMessage([''], {
+					account: user,
+				}),
+			).toBeRejectedWith(`InvalidMessage`);
 		});
 	});
 });

@@ -4,11 +4,6 @@
 		"noEmit": true,
 		"rootDir": "../.."
 	},
-	"include": [
-		"**/*",
-		"../../generated/**/*",
-		"../../rocketh/**/*",
-		"../../hardhat.config.ts"
-	],
+	"include": ["**/*", "../../generated/**/*", "../../rocketh/**/*"],
 	"exclude": []
 }
