@@ -545,7 +545,7 @@ packages:
       rocketh: ^0.27.0
 
   '@rocketh/forge@file:vendor/rocketh/rocketh-forge-0.0.0.tgz':
-    resolution: {integrity: sha512-406qqLigy7H7+s1GRJf6FKOSrKi+GQQSMa0cUgeh73cbAHX9S8fA+BVUmHvLiMpKADr4JSWN5tdWIikDTP0npQ==, tarball: file:vendor/rocketh/rocketh-forge-0.0.0.tgz}
+    resolution: {integrity: sha512-LSnr1P+BzSD97ObJfhhZfoZ9FbEmnx9SDJ36v56ACdLUiYcJ4K66+lZKh801BJhpqYWO9YLfg+YKK/gCLh6piQ==, tarball: file:vendor/rocketh/rocketh-forge-0.0.0.tgz}
     version: 0.0.0
     engines: {node: '>=22.0.0'}
     hasBin: true

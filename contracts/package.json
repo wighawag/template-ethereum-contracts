@@ -51,6 +51,11 @@
 		"wait-on": "^9.5.1",
 		"zellij-launcher": "^0.0.1"
 	},
+	"rocketh-forge": {
+		"artifacts": {
+			"mode": "typescript"
+		}
+	},
 	"scripts": {
 		"prepare": "set-defaults .vscode && pnpm compile",
 		"---------------------- INTERNAL ----------------------": "",
@@ -59,7 +64,7 @@
 		"node:local": "anvil",
 		"node:fork": "ldenv anvil --fork-url @@ETH_NODE_URI_:MODE @@",
 		"node:purgatory": "purgatory --port 8545 --reset-db --db purgatory.db",
-		"compile": "forge build --skip test --skip script && rocketh-forge artifacts --mode typescript",
+		"compile": "forge build --skip test --skip script && rocketh-forge artifacts",
 		"compile:watch": "as-soon -w src pnpm compile",
 		"fixture": "rocketh-forge solidity",
 		"fork:execute": "ldenv -n ROCKETH_FORK tsx @@",
