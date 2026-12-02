@@ -4,17 +4,19 @@ Branch `spike/forge`, from `main` at `de0d09b`. The goal: replace Hardhat with f
 
 ## What was consumed, and how
 
-`@rocketh/forge` is not on npm, and it needs `@rocketh/node/typed-artifacts`, which the published `@rocketh/node@0.23.0` does not export. Both come from the rocketh worktree at `c98fe997` (PR #322 plus 3 unpushed local commits), whose `dist/` was already built after the last commit, so nothing was rebuilt:
+`@rocketh/forge` is not on npm, and it needs `@rocketh/node/typed-artifacts`, which the published `@rocketh/node@0.23.0` does not export. Both are packed from rocketh PR #322.
+
+Round 1 packed them from the rocketh worktree at `c98fe997` (PR #322 plus 3 then unpushed local commits). Round 2 (this update) uses packs built from PR #322's pushed HEAD, `4ce867bf2c315b314de41a4bd652c79984db2d3f` (delivered in `/tmp/rocketh-forge-packs-r2/`):
 
 ```bash
-cd <rocketh worktree>/packages/rocketh-node  && pnpm pack --pack-destination /tmp/rocketh-forge-packs
-cd <rocketh worktree>/packages/rocketh-forge && pnpm pack --pack-destination /tmp/rocketh-forge-packs
+cd <rocketh worktree>/packages/rocketh-node  && pnpm pack --pack-destination /tmp/rocketh-forge-packs-r2
+cd <rocketh worktree>/packages/rocketh-forge && pnpm pack --pack-destination /tmp/rocketh-forge-packs-r2
 ```
 
-| Package          | Version | From                                     | sha256 of the tarball                                              |
-| ---------------- | ------- | ---------------------------------------- | ------------------------------------------------------------------ |
-| `@rocketh/forge` | 0.0.0   | `vendor/rocketh/rocketh-forge-0.0.0.tgz` | `c373820103020f0ca61cf86a7747e173cf9998a38bd2646e5f7ba2aafb5c4213` |
-| `@rocketh/node`  | 0.23.0  | `vendor/rocketh/rocketh-node-0.23.0.tgz` | `8795e546383fd46e5323e4361dbbd2240e69d60dffad816e4c812554cc7186b9` |
+| Package          | Version | From                                     | sha256 of the tarball (round 2)                                    | round 1                                                            |
+| ---------------- | ------- | ---------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| `@rocketh/forge` | 0.0.0   | `vendor/rocketh/rocketh-forge-0.0.0.tgz` | `4d9ee9f5643c436ffb86c1b2104b4337cfb005d5ccafd7486f1c19c1180aa4ca` | `c373820103020f0ca61cf86a7747e173cf9998a38bd2646e5f7ba2aafb5c4213` |
+| `@rocketh/node`  | 0.23.0  | `vendor/rocketh/rocketh-node-0.23.0.tgz` | `8795e546383fd46e5323e4361dbbd2240e69d60dffad816e4c812554cc7186b9` | the same: round 2 did not change `@rocketh/node`                   |
 
 The tarballs are committed in `vendor/rocketh/` and referenced as `file:../vendor/rocketh/...` in `contracts/package.json`, so a clone of this branch installs without the rocketh worktree. `pnpm why @rocketh/node` shows a single copy: `@rocketh/export`, `@rocketh/verifier`, `@rocketh/doc` and `@rocketh/forge` take it as a peer, so no override was needed. Every other rocketh package is the published one (`rocketh@0.27.0`, `@rocketh/core@0.27.0`, `@rocketh/deploy@0.22.6`, `@rocketh/proxy@0.22.1`, `@rocketh/read-execute@0.23.2`, `@rocketh/signer@0.20.5`, `@rocketh/unknown-signer@0.20.4`, `@rocketh/viem@0.20.6`, `@rocketh/export@0.22.0`, `@rocketh/verifier@0.19.35`, `@rocketh/doc@0.19.35`); their versions equal the worktree's, and only `rocketh-node`, `rocketh-forge` and `hardhat-deploy` differ from rocketh's `origin/main` in the PR.
 
@@ -24,10 +26,10 @@ When these are published, replace the two `file:` entries with versions and dele
 
 - Hardhat is gone: `hardhat.config.ts`, `hardhat`, `hardhat-deploy`, `hardhat-external-artifacts`, the `@nomicfoundation/*` plugins, and `@rocketh/router` (unused). `src/` is unchanged.
 - `contracts/foundry.toml`: `src`, `out`, `test = "test/solidity"`, `libs = ["node_modules"]` with `remappings.txt` (forge-std and `@rocketh/proxy` stay npm packages), solc 0.8.28, the optimizer on (999999 runs, the old `production` profile, since the deployments are made from this build), `use_literal_content = true` (see friction 1), and the `fs_permissions` the generated code needs.
-- `pnpm compile` is `forge build --skip test --skip script && rocketh-forge artifacts --mode typescript`. The generated module is the same shape as hardhat-deploy's, so `deploy/`, `rocketh/deploy.ts` and the TS tests import `artifacts.GreetingsRegistry` and `Abi_GreetingsRegistry` unchanged.
+- `pnpm compile` is `forge build --skip test --skip script && rocketh-forge artifacts`, with `"rocketh-forge": {"artifacts": {"mode": "typescript"}}` in `contracts/package.json` (round 2; round 1 passed `--mode typescript` on the command line). The generated module is the same shape as hardhat-deploy's, so `deploy/`, `rocketh/deploy.ts` and the TS tests import `artifacts.GreetingsRegistry` and `Abi_GreetingsRegistry` unchanged.
 - `rocketh/config.ts`: a `sepolia` environment (its endpoint from `ETH_NODE_URI_sepolia`, the deployer's key from `DEPLOYER_PRIVATE_KEY`, `admin` the owner the existing sepolia proxy records), and `localhost` without `autoMine` (anvil mines on its own). `rocketh/environment.ts` loses `loadEnvironmentFromHardhat`. A second environment on the same chain, `sepolia-forge-spike`, holds this spike's own deployment, where the deployer is also `admin` (see "A real Sepolia deployment" below).
 - Deploying is the `rocketh` CLI: `pnpm deploy <env>` is `ldenv rocketh -e @@MODE @@`; `node:local` is `anvil`; `node:fork <env>` is `anvil --fork-url` with the env's endpoint; `fork:deploy` is `rocketh -e <env> --is-fork`.
-- Tests: the existing forge unit tests (`GreetingsRegistry.t.sol`) are unchanged. The TypeScript tests, which tested the deployment, are ported to `GreetingsRegistryDeployment.t.sol` on `getDeployer()`, with more: the proxy and its admin, the ERC-1967 slot, a re-initialisation refused, an upgrade by the admin that keeps the storage, an upgrade by someone else refused. The TS tests are kept too (see below).
+- Tests: the existing forge unit tests (`GreetingsRegistry.t.sol`) are unchanged. The TypeScript tests, which tested the deployment, are ported to `GreetingsRegistryDeployment.t.sol` on `getDeployer()`, with more: the proxy and its admin, the ERC-1967 slot, a re-initialisation refused, an upgrade by the admin that keeps the storage, an upgrade by someone else refused, and (round 2) `vm.prank(alice); deployer.GreetingsRegistry().setMessage(...)` sending from alice and `vm.expectRevert` applying through an accessor. The TS tests are kept too (see below).
 - `script/SetMessage.s.sol`, a forge script reading the registry through `getDeployer()`, next to the TS `scripts/setMessage.ts` (now on `loadEnvironmentFromFiles`, with `ROCKETH_ENVIRONMENT` / `ROCKETH_FORK` set by ldenv instead of `HARDHAT_NETWORK` / `HARDHAT_FORK`).
 - `pnpm test` is compile, `rocketh-forge solidity`, `forge test`, then the TS tests (`node --import tsx --test`).
 - CI installs Foundry (`foundry-rs/foundry-toolchain@v1`). Not run: this spike does not push.
@@ -36,7 +38,40 @@ When these are published, replace the two `file:` entries with versions and dele
 
 They test what the Solidity side cannot: the deploy script's `linkedData`, rocketh's `read` / `execute` as an app uses them, named and unnamed accounts. Without Hardhat they need a chain: `test/js/utils/index.ts` starts one with `anvilFixtureChain()` from `@rocketh/forge` (a free port, stopped by `close()` and on SIGINT / SIGTERM / exit), runs `loadAndExecuteDeploymentsFromFiles({provider})` once, and replaces hardhat-network-helpers' `loadFixture` with `evm_snapshot` / `evm_revert`. It works (5 tests, about 1 s), but see frictions 5 and 6.
 
+## Round 2: @rocketh/forge at `4ce867bf`
+
+What changed for this template:
+
+- `RockethDeployer` and `RockethDeployer.g.sol` are gone: `generated/solidity/` is now `Deployments.g.sol`, `DeploymentInterfaces.g.sol` and `fixture/`. `Deployer` is a user-defined value type over a fixed address whose code `getDeployer()` sets with `vm.etch`; accessors read the records with cheatcodes only. `RockethDeployment` (what `deployer.get(name)` returns) is declared in `Deployments.g.sol`. This template's tests and script imported only `Deployer` and `getDeployer`, which did not move, so no import changed.
+- The workaround for friction 3 is removed: `test_adminUpgradeKeepsTheMessages` and `test_onlyAdminCanUpgrade` call `deployer.GreetingsRegistry_Proxy().upgradeTo(...)` right after `vm.prank`, and the README's warning ("call it before `vm.prank`") is replaced by the one-liner. Two tests are added: `test_accessorUnderPrankCallsFromThePrankedAccount` (`vm.prank(alice); deployer.GreetingsRegistry().setMessage("hello from alice")`, then the message is alice's and not the test contract's) and `test_accessorUnderExpectRevert`.
+- `--mode typescript` moved to `contracts/package.json` under `"rocketh-forge"`, and `pnpm compile` dropped it.
+- `foundry.toml` already pins `solc_version = "0.8.28"`, which `rocketh-forge solidity` now uses for `Deployments.g.sol` (no `--solc` needed); the README says so.
+- The README says the fixture run is quiet, `--verbose` showing the deployment.
+- Nothing else in the template needed a change: the `linkedData` read of `admin` (friction 12) is still needed.
+
+Commands run (from `contracts/` unless said otherwise):
+
+| Command                                                                                                                                                                                                   | Result                                                                                                                                                                                                                                                    |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm install` (root; runs `pnpm compile`)                                                                                                                                                                | installs the round 2 tarball; `pnpm-lock.yaml` changes only in the tarball's integrity                                                                                                                                                                    |
+| `rm -rf generated && pnpm compile`                                                                                                                                                                        | `generated/artifacts/GreetingsRegistry.ts`: the mode is read from `package.json`                                                                                                                                                                          |
+| `pnpm fixture`                                                                                                                                                                                            | prints only the deploy script's own `console.log`, the two "another ABI in sepolia" warnings (friction 10) and the summary line                                                                                                                           |
+| `pnpm test` (root)                                                                                                                                                                                        | 28 forge tests (15 unit, 13 on the fixture) and 5 TS tests pass                                                                                                                                                                                           |
+| a function added to `GreetingsRegistry.sol`, `forge build --skip test --skip script`, `forge test --match-contract Deployment`                                                                            | `setUp()` fails: "the fixture is stale, ... Run `forge build --skip test --skip script && rocketh-forge artifacts && rocketh-forge solidity`", the command as this project runs it, since the mode comes from `package.json` (change reverted afterwards) |
+| `pnpm contracts:lint`, `pnpm format:check`, `pnpm build` (root)                                                                                                                                           | pass                                                                                                                                                                                                                                                      |
+| `forge coverage --report summary`                                                                                                                                                                         | 28 pass; the table lists `generated/solidity/Deployments.g.sol` (friction 11)                                                                                                                                                                             |
+| a build with `FOUNDRY_USE_LITERAL_CONTENT=false` into `/tmp`, then `rocketh-forge artifacts --out <it> --output <tmp>`                                                                                    | warns that the metadata of `GreetingsRegistry` and `IGreetingsRegistry` has no source content, naming `use_literal_content = true` (friction 1)                                                                                                           |
+| `anvil --port 8545` (free; stopped after), `pnpm run deploy localhost --skip-prompts`, twice                                                                                                              | deploys the implementation and the proxy, then reuses them                                                                                                                                                                                                |
+| `ROCKETH_ENVIRONMENT=localhost forge test --fork-url http://127.0.0.1:8545 --match-contract Deployment`, without regenerating after the deploy                                                            | 13 pass: the new chain's `.chain` file is read at test time                                                                                                                                                                                               |
+| `pnpm script localhost script/SetMessage.s.sol --sig "run(string)" "hello from forge r2" --broadcast --private-key <anvil key 0>`, then `pnpm execute localhost scripts/setMessage.ts "hello from ts r2"` | the forge script broadcasts; the TS script reads its message and sets its own                                                                                                                                                                             |
+| `ROCKETH_ENVIRONMENT=sepolia-forge-spike forge test --fork-url <sepolia rpc> --match-contract Deployment`                                                                                                 | 13 pass against the real Sepolia deployment, including the two new accessor tests; no transaction sent                                                                                                                                                    |
+| the same without `ROCKETH_ENVIRONMENT`                                                                                                                                                                    | `setUp()` refuses: "the environments sepolia, sepolia-forge-spike all have deployments on chain 11155111; set ROCKETH_ENVIRONMENT to the one to read"                                                                                                     |
+
+Security note: the Alchemy key in `ETH_NODE_URI_sepolia` (from the git-ignored `contracts/.env.sepolia-forge-spike.local`) appeared in a previous job's tool output. It was never committed. Rotating it is the owner's call; this round took no action on it and kept the RPC URL out of its output.
+
 ## What worked (commands run)
+
+Round 1, with the `c98fe997` packs; round 2 above re-ran the main ones.
 
 All from `contracts/` unless said otherwise, Foundry 1.7.1, Node 24, pnpm 10.28.
 
@@ -99,6 +134,8 @@ Severity: **high** means a forge user will hit it and the fix is not discoverabl
 
 ### 1. high: forge-built deployments cannot be verified unless `use_literal_content = true`, and nothing says so
 
+**Resolved in round 2**: `rocketh-forge artifacts` warns when the metadata has no source content, naming `use_literal_content = true` and the reuse trap (rocketh `109415e2`, checked here), and the `@rocketh/forge` README puts it in its `foundry.toml`. `rocketh-verify` now says the metadata has no source content instead of the license message (rocketh `7091780a`), but that is in `@rocketh/verifier`, which this template takes from npm (0.19.35), so it is not consumed here yet. The setting itself is still needed.
+
 forge's default solc metadata has `urls` and `keccak256` for each source, not `content`. rocketh records that metadata with the deployment, and `rocketh-verify` builds the explorer's standard-JSON input from `metadata.sources[*].content`. Repro, with the default `foundry.toml`:
 
 ```bash
@@ -114,6 +151,8 @@ Recommendations: `rocketh-forge artifacts` should warn (or refuse without a flag
 
 ### 2. medium: plain `forge test` fails on a fresh clone, unit tests included
 
+**Remains** in round 2: the generated files are still needed before any test file compiles.
+
 Documented (ADR 0022), but it is the first thing a forge user types. Every test file is one compilation, so the one importing `generated/solidity/Deployments.g.sol` breaks the unit tests that do not use deployments too:
 
 ```
@@ -124,6 +163,8 @@ The template's `pnpm test` (and `pnpm install`, which runs `pnpm compile`) hides
 
 ### 3. medium: an accessor is an external call, so it eats `vm.prank` and `vm.expectRevert`
 
+**Resolved in round 2** (rocketh `95c2a9ea`): accessors read with cheatcodes only. The template's workaround (caching the proxy before `vm.prank`) is removed, and `test_accessorUnderPrankCallsFromThePrankedAccount` / `test_accessorUnderExpectRevert` cover it, on the fixture and on a Sepolia fork. Round 1's description:
+
 ```solidity
 vm.prank(admin);
 deployer.GreetingsRegistry_Proxy().upgradeTo(newImpl); // reverts NOT_AUTHORIZED
@@ -132,6 +173,8 @@ deployer.GreetingsRegistry_Proxy().upgradeTo(newImpl); // reverts NOT_AUTHORIZED
 `GreetingsRegistry_Proxy()` calls the `RockethDeployer` (`getAddress`), which is "the next call" `vm.prank` applies to, so `upgradeTo` is sent by the test contract. Same for `vm.expectRevert`. Any forge user writing the natural one-liner hits it, and the failure points at the contract, not at the accessor. The test caches the accessor first. Recommendations: document it next to the accessors; better, make the accessor not call out (the generated code could read the address with a cheatcode, `vm.load` of a slot or `vm.readFile`, which `vm.prank` does not count as a call, or cache addresses in the library's own storage on first `getDeployer()`).
 
 ### 4. medium: on anvil, `env.execute` of a reverting call says "did not succeed", not why
+
+**Remains** (outside `@rocketh/forge`; round 2 did not touch it).
 
 ```ts
 await env.execute(GreetingsRegistry, {
@@ -146,13 +189,19 @@ with or without a `gas` value. Under Hardhat (EDR, `throwOnTransactionFailures`)
 
 ### 5. medium: no in-process chain, so the TS tests need anvil
 
+**Remains** (outside `@rocketh/forge`; round 2 did not touch it).
+
 Expected (spec `in-process-chain`), but it is what a Hardhat user loses: `network.create()` gave an EVM in the process. `anvilFixtureChain()` is the right helper (free port, cleanup on exit and signals) but its name and doc say it is for the fixture; it should be documented, or re-exported under a neutral name (`startAnvil`), as a chain for TS tests and scripts.
 
 ### 6. medium: no `loadFixture` outside Hardhat
 
+**Remains** (outside `@rocketh/forge`; round 2 did not touch it).
+
 hardhat-network-helpers' `loadFixture` (snapshot once, revert per test) is gone with Hardhat. The template now has a 20-line version on `evm_snapshot` / `evm_revert` (`test/js/utils/index.ts`), with two traps on the way: the provider's typed `request` does not accept `evm_snapshot` / `evm_revert` (a cast is needed), and detaching `provider.request` from its provider breaks `JSONRPCHTTPProvider` (`Cannot read properties of undefined (reading 'promiseThrottle')`). Recommendation: a `loadFixture` in `@rocketh/node` (or a test-utils package) that works on any provider answering `evm_snapshot`.
 
 ### 7. medium: a signer key that is not set crashes with a stack trace
+
+**Remains** (outside `@rocketh/forge`; round 2 did not touch it).
 
 The pattern the docs recommend, `sepolia: \`privateKey:${process.env.DEPLOYER_PRIVATE_KEY}\``, becomes `privateKey:undefined` when the variable is missing:
 
@@ -168,33 +217,49 @@ It does not name the account (`deployer`), the environment, or the variable, unl
 
 ### 8. medium: no mnemonic, no Foundry keystore
 
+**Remains** (outside `@rocketh/forge`; round 2 did not touch it).
+
 The Hardhat template took `MNEMONIC_<network>`; the rocketh CLI has only `privateKey` (and custom protocols). A forge user's keys are usually in Foundry's keystore (`cast wallet import`, `--account <name>`), which rocketh cannot read, so a forge project ends up with a raw key in `.env.<network>.local`. The forge script (`pnpm script`) signs with forge's own key options, independent of rocketh's named accounts: two places to configure who deploys. Recommendations: a `mnemonic:<index>` protocol and a `foundryKeystore:<name>` protocol (asks for the password, or reads `ETH_PASSWORD`) in `@rocketh/signer`.
 
 ### 9. low: the regenerate command `rocketh-forge` suggests ignores the project's options
+
+**Resolved in round 2** (rocketh `4ce867bf`): options can live in `package.json` under `"rocketh-forge"` (this template sets `artifacts.mode` there), and the stale-fixture message repeats the commands as they were last run, with their command-line options. Round 1's description:
 
 The stale-fixture message says `rocketh-forge artifacts && rocketh-forge solidity`, without `--mode typescript`. Run as written in this project, it adds `GreetingsRegistry.js` and `.d.ts` next to the existing `GreetingsRegistry.ts` (tsc still passes, but `generated/` then holds both modes). The mode cannot be put in a config file, so every invocation has to repeat it. Recommendations: read options from `foundry.toml` (a `[rocketh]` table is ignored by forge) or `rocketh/config.ts`, or keep the mode found in the output folder; let the project name its own regenerate command (`pnpm fixture`).
 
 ### 10. low: the generated Solidity depends on git-ignored records
 
+**Partly resolved in round 2** (rocketh `495ce70b`): each environment's chain is read at test time from its `.chain` file, so `Deployments.g.sol` no longer embeds a chain-to-environment table that differs between machines, and an environment deployed after generation is found (checked on localhost). Remains: the accessors and the "another ABI in sepolia" warning still come from every records folder present, `deployments/localhost` included. Round 1's description:
+
 `rocketh-forge solidity` reads every folder of `deployments/`, including `deployments/localhost` (git-ignored). So `Deployments.g.sol` differs between machines (`__rocketh_environmentForChain(31337)` returns "localhost" only where it exists), and a stale `localhost` folder from a previous anvil is read as if current. Harmless here, surprising when diffing generated code or debugging CI. Also: the sepolia records (made by Hardhat from an older version of the contract) give a warning, "deployment "GreetingsRegistry" is a ...GreetingsRegistry in fixture but a contract with another ABI in sepolia; its accessor returns the first", which is right but a forge user cannot act on it short of upgrading sepolia.
 
 ### 11. low: `forge coverage` reports the generated files
+
+**Remains** in round 2, now for `Deployments.g.sol` only (`RockethDeployer.g.sol` is gone).
 
 `generated/solidity/Deployments.g.sol` and `RockethDeployer.g.sol` show up in the coverage table and lower the totals. `--no-match-coverage generated` fixes it; the README could say so.
 
 ### 12. low: what Solidity cannot see
 
+**Remains** in round 2: the template still reads `admin` from the record's `linkedData` with `vm.readFile`.
+
 A forge test reads a deployment's address, code and constructor arguments, but not its `linkedData` (the deploy script's `prefix` and `admin`) nor the named accounts (`admin` is account 1 here). The ported tests read `admin` from the record's `linkedData` with `vm.readFile` and the record's path (which they have to know), and hard-code the empty prefix. Recommendations: a `deployer.linkedData(name)` returning the JSON (forge's `vm.parseJson*` does the rest), and `deployer.namedAccount("admin")` for the fixture.
 
 ### 13. low: the fixture run prints the whole deployment
+
+**Resolved in round 2** (rocketh `4ce867bf`): the fixture run prints only warnings, errors and the deploy scripts' own `console.log`; `--verbose` shows the progress. Round 1's description:
 
 `rocketh-forge solidity` prints every deploy log and the deploy script's own `console.log` ("Current message for deployer"), which makes it noisy in `pnpm test`. A `--quiet` (or logging at warn by default, since the fixture is not a deployment the user looks at) would help.
 
 ### 14. info: packing @rocketh/forge before the version bump gives a wrong peer range
 
+**Remains**: the round 2 pack still declares `"@rocketh/node": "^0.23.0"` and `"@rocketh/core": "0.27.0"`; a release-time check.
+
 The packed `@rocketh/forge` declares `"@rocketh/node": "^0.23.0"` as a peer, which the published `@rocketh/node@0.23.0` satisfies but cannot work with (it has no `./typed-artifacts` export, which `rocketh-forge` imports; not tried, read from the package's `exports`). Fine once changesets bump `@rocketh/node` to 0.24.0 before publishing, but worth a check in the release: the peer should be the version that ships `typed-artifacts`. `@rocketh/core` is pinned exactly (`"0.27.0"`, from `workspace:*`), so a later core patch makes two copies.
 
 ### 15. medium: `rocketh-verify` submits the proxy alias, and cannot mark a proxy
+
+**Remains** (outside `@rocketh/forge`; round 2 did not touch it).
 
 `deployViaProxy` writes three records; `GreetingsRegistry` has the proxy's address and `argsData` but the implementation's metadata (its `compilationTarget` is `src/GreetingsRegistry/GreetingsRegistry.sol:GreetingsRegistry`). `rocketh-verify etherscan` submits every record, the alias first (alphabetical), so it asks Etherscan to verify the implementation's sources at the proxy's address, with the proxy's constructor arguments. Seen on the first run, before Etherscan had indexed the proxy:
 
@@ -214,9 +279,13 @@ The CLI also has no option to pick deployments (`deploymentNames` exists in `run
 
 ### 16. low: `rocketh-verify etherscan` neither paces nor retries
 
+**Remains** (outside `@rocketh/forge`; round 2 did not touch it).
+
 Without `--min-interval`, the first run hit "Max calls per sec rate limit reached (3/sec)" on 2 of 3 contracts (each contract makes a `getabi` call then a submission). Right after a deploy, Etherscan answers "Unable to locate ContractCode" for about a minute, longer for a contract made by a factory (the create2 implementation), and the tool gives up on it. Both are transient; the user re-runs. Recommendations: a default interval of about 350 ms for Etherscan, and a few retries with a delay on "Unable to locate ContractCode" and on the rate-limit message.
 
 ### 17. medium (forge, not rocketh): `forge script --broadcast` underestimates gas on today's Sepolia
+
+**Remains** (forge's behaviour; not re-run in round 2, which sent no Sepolia transaction).
 
 Sepolia charges far more gas than forge's local EVM (`prague`): the proxy deployment used 4,370,704 gas, the implementation 7,135,799, and the TS script's `setMessage` 579,901, against 179,388 for the same call in `cast call --trace` (local execution) and 766,077 from the node's `eth_estimateGas`. Probably a later hardfork's repricing, not identified further. rocketh is not affected (it asks the node to estimate; the TS script passes `gas: 1000000`), but `forge script` sets the gas limit from its local simulation (247,778 here), so the transaction is mined and fails out of gas, which costs a transaction:
 
@@ -229,6 +298,8 @@ pnpm script sepolia-forge-spike script/SetMessage.s.sol --sig "run(string)" "...
 
 ### 18. low: addresses in rocketh's deploy log and records are not consistently checksummed
 
+**Remains** (outside `@rocketh/forge`; round 2 did not touch it).
+
 The deploy log prints the implementation as `0xc7e5727816279E6D4c3Ef78fEe15D3E9Eb4b82E6` and the proxy as `0x13b81d3912c9bdbbc0c4e34e52c8142ba92ed8cd` (also lowercase in the `GreetingsRegistry` and `GreetingsRegistry_Proxy` records). Cosmetic, but it makes grepping a record for an address copied from Etherscan miss.
 
 ### Template-side friction (not rocketh)
@@ -239,21 +310,23 @@ The deploy log prints the implementation as `0xc7e5727816279E6D4c3Ef78fEe15D3E9E
 
 ## What a forge user still needs, Hardhat-free
 
-| Need                                                         | Today on this branch                                                                                                                           |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Compile, test, fuzz, coverage                                | forge, as usual                                                                                                                                |
-| Typed artifacts for TS deploy scripts                        | `rocketh-forge artifacts`                                                                                                                      |
-| Deploy, re-deploy, proxies, deterministic addresses, records | `rocketh` CLI, works                                                                                                                           |
-| Read deployments in forge tests and scripts                  | `rocketh-forge solidity`, works (frictions 2, 3, 12)                                                                                           |
-| Verification                                                 | `rocketh-verify`, works with `use_literal_content = true` (friction 1); verified on Sepolia Etherscan, proxy marked by hand (frictions 15, 16) |
-| Export for a frontend, docs                                  | `rocketh-export`, `rocketh-doc`, work                                                                                                          |
-| Keys: mnemonic, Foundry keystore, hardware wallet            | only `privateKey` (friction 8)                                                                                                                 |
-| TS tests with fixtures                                       | anvil plus a hand-written `loadFixture` (frictions 4, 5, 6)                                                                                    |
-| Fork rehearsal                                               | anvil `--fork-url` and `rocketh --is-fork`; configured, not run                                                                                |
-| Deploy scripts in Solidity                                   | out of scope by ADR 0018                                                                                                                       |
-| A gas report of the deployment                               | `rocketh` prints totals; forge's `--gas-report` covers tests                                                                                   |
+| Need                                                         | Today on this branch                                                                                                                                                                         |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Compile, test, fuzz, coverage                                | forge, as usual                                                                                                                                                                              |
+| Typed artifacts for TS deploy scripts                        | `rocketh-forge artifacts`                                                                                                                                                                    |
+| Deploy, re-deploy, proxies, deterministic addresses, records | `rocketh` CLI, works                                                                                                                                                                         |
+| Read deployments in forge tests and scripts                  | `rocketh-forge solidity`, works, `vm.prank` included since round 2 (frictions 2, 12)                                                                                                         |
+| Verification                                                 | `rocketh-verify`, works with `use_literal_content = true`, which `rocketh-forge artifacts` now asks for (friction 1); verified on Sepolia Etherscan, proxy marked by hand (frictions 15, 16) |
+| Export for a frontend, docs                                  | `rocketh-export`, `rocketh-doc`, work                                                                                                                                                        |
+| Keys: mnemonic, Foundry keystore, hardware wallet            | only `privateKey` (friction 8)                                                                                                                                                               |
+| TS tests with fixtures                                       | anvil plus a hand-written `loadFixture` (frictions 4, 5, 6)                                                                                                                                  |
+| Fork rehearsal                                               | anvil `--fork-url` and `rocketh --is-fork`; configured, not run                                                                                                                              |
+| Deploy scripts in Solidity                                   | out of scope by ADR 0018                                                                                                                                                                     |
+| A gas report of the deployment                               | `rocketh` prints totals; forge's `--gas-report` covers tests                                                                                                                                 |
 
 ## Recommendations, in order
+
+Round 2 status: 1 done for `@rocketh/forge` (the verifier half awaits a `@rocketh/verifier` release), 3 done, 6 done; 2, 4 and 5 remain.
 
 1. Fix the verification trap (friction 1): a warning in `rocketh-forge artifacts`, `use_literal_content = true` in every `foundry.toml` the docs show, a clear `rocketh-verify` error.
 2. Make `forge test` work before the first `rocketh-forge solidity` (friction 2), or at least make generating the stubs cheap.
