@@ -1,0 +1,20 @@
+# forge compiles and tests; rocketh deploys (see README.md, "The forge flow").
+[profile.default]
+src = "src"
+out = "out"
+test = "test/solidity"
+script = "script"
+# dependencies are npm packages (forge-std, @rocketh/proxy), see remappings.txt
+libs = ["node_modules"]
+auto_detect_remappings = false
+solc_version = "0.8.28"
+# the deployments are made from this build, so it is the production one
+optimizer = true
+optimizer_runs = 999999
+# the solc metadata keeps the sources, which rocketh-verify submits to block explorers
+use_literal_content = true
+# the code `rocketh-forge solidity` generates reads the fixture and the deployment records at test time
+fs_permissions = [{access = "read", path = "./generated"}, {access = "read", path = "./deployments"}]
+
+[rpc_endpoints]
+localhost = "http://127.0.0.1:8545"
