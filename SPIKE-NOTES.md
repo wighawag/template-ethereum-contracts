@@ -25,7 +25,7 @@ When these are published, replace the two `file:` entries with versions and dele
 - Hardhat is gone: `hardhat.config.ts`, `hardhat`, `hardhat-deploy`, `hardhat-external-artifacts`, the `@nomicfoundation/*` plugins, and `@rocketh/router` (unused). `src/` is unchanged.
 - `contracts/foundry.toml`: `src`, `out`, `test = "test/solidity"`, `libs = ["node_modules"]` with `remappings.txt` (forge-std and `@rocketh/proxy` stay npm packages), solc 0.8.28, the optimizer on (999999 runs, the old `production` profile, since the deployments are made from this build), `use_literal_content = true` (see friction 1), and the `fs_permissions` the generated code needs.
 - `pnpm compile` is `forge build --skip test --skip script && rocketh-forge artifacts --mode typescript`. The generated module is the same shape as hardhat-deploy's, so `deploy/`, `rocketh/deploy.ts` and the TS tests import `artifacts.GreetingsRegistry` and `Abi_GreetingsRegistry` unchanged.
-- `rocketh/config.ts`: a `sepolia` environment (its endpoint from `ETH_NODE_URI_sepolia`, the deployer's key from `DEPLOYER_PRIVATE_KEY`, `admin` the owner the existing sepolia proxy records), and `localhost` without `autoMine` (anvil mines on its own). `rocketh/environment.ts` loses `loadEnvironmentFromHardhat`.
+- `rocketh/config.ts`: a `sepolia` environment (its endpoint from `ETH_NODE_URI_sepolia`, the deployer's key from `DEPLOYER_PRIVATE_KEY`, `admin` the owner the existing sepolia proxy records), and `localhost` without `autoMine` (anvil mines on its own). `rocketh/environment.ts` loses `loadEnvironmentFromHardhat`. A second environment on the same chain, `sepolia-forge-spike`, holds this spike's own deployment, where the deployer is also `admin` (see "A real Sepolia deployment" below).
 - Deploying is the `rocketh` CLI: `pnpm deploy <env>` is `ldenv rocketh -e @@MODE @@`; `node:local` is `anvil`; `node:fork <env>` is `anvil --fork-url` with the env's endpoint; `fork:deploy` is `rocketh -e <env> --is-fork`.
 - Tests: the existing forge unit tests (`GreetingsRegistry.t.sol`) are unchanged. The TypeScript tests, which tested the deployment, are ported to `GreetingsRegistryDeployment.t.sol` on `getDeployer()`, with more: the proxy and its admin, the ERC-1967 slot, a re-initialisation refused, an upgrade by the admin that keeps the storage, an upgrade by someone else refused. The TS tests are kept too (see below).
 - `script/SetMessage.s.sol`, a forge script reading the registry through `getDeployer()`, next to the TS `scripts/setMessage.ts` (now on `loadEnvironmentFromFiles`, with `ROCKETH_ENVIRONMENT` / `ROCKETH_FORK` set by ldenv instead of `HARDHAT_NETWORK` / `HARDHAT_FORK`).
@@ -61,7 +61,37 @@ All from `contracts/` unless said otherwise, Foundry 1.7.1, Node 24, pnpm 10.28.
 | `forge coverage`                                                                                                                                              | works (generated files included, friction 11)                                                                                                                                                                                         |
 | `pnpm contracts:lint`, `pnpm format:check`, `pnpm build`                                                                                                      | pass                                                                                                                                                                                                                                  |
 
-Not run: a real sepolia deploy, a real verification, `pnpm contracts:node:fork` / `fork:deploy` / `fork:execute` (they need a real endpoint), CI, `pnpm start` (zellij).
+Not run: `pnpm contracts:node:fork` / `fork:deploy` / `fork:execute`, CI, `pnpm start` (zellij). A real Sepolia deploy and verification were run afterwards, see the next section.
+
+## A real Sepolia deployment (`sepolia-forge-spike`)
+
+The existing `deployments/sepolia` records (made with Hardhat, proxy owned by `0xe53cd712...`) are left untouched. This spike's deployment lives in its own rocketh environment, `sepolia-forge-spike` (chain 11155111), declared in `rocketh/config.ts`: `deployer` is `privateKey:${DEPLOYER_PRIVATE_KEY}` and `admin` is a reference to `deployer`, so the proxy is owned by a key the run holds. The secrets (`ETH_NODE_URI_sepolia`, `ETH_NODE_URI_sepolia-forge-spike` for `pnpm script`, `DEPLOYER_PRIVATE_KEY`, `ETHERSCAN_API_KEY`) are in `contracts/.env.sepolia-forge-spike.local`, git-ignored by `*.local`, which ldenv loads for the mode `sepolia-forge-spike`. ldenv reads the hyphenated variable name fine (a shell cannot `source` it, though).
+
+Deployer `0x61c461EcC993aaDEB7e4b47E96d1B8cC37314B20`, 5 transactions (nonce 871 to 876), 0.000058982 ETH spent at about 0.005 gwei.
+
+| Deployment                         | Address                                                                                                                              | Tx                                                                                                                                                                | Etherscan                                                                                                               |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `GreetingsRegistry_Implementation` | [`0xc7e5727816279E6D4c3Ef78fEe15D3E9Eb4b82E6`](https://sepolia.etherscan.io/address/0xc7e5727816279E6D4c3Ef78fEe15D3E9Eb4b82E6#code) | [`0x4da4f893...`](https://sepolia.etherscan.io/tx/0x4da4f8931c44e2625cbcdbb132e09f64984941a1f91d78f4dda354b4987d5d53) (create2 through the deterministic factory) | verified by `rocketh-verify`, exact sources (solc 0.8.28, 999999 runs, prague, MIT)                                     |
+| `GreetingsRegistry_Proxy`          | [`0x13B81D3912c9bDbBc0c4E34E52c8142BA92eD8Cd`](https://sepolia.etherscan.io/address/0x13B81D3912c9bDbBc0c4E34E52c8142BA92eD8Cd#code) | [`0x45968140...`](https://sepolia.etherscan.io/tx/0x4596814046f98e3f6386d6f28a305f1c59c1c0bc414cbab56343a6cd3cbde638)                                             | verified by Etherscan itself as a similar match of `EIP173Proxy` (solc 0.8.10); marked as a proxy of the implementation |
+| `GreetingsRegistry`                | the proxy's address, with the implementation's ABI                                                                                   | the proxy's                                                                                                                                                       | the same contract as the proxy                                                                                          |
+
+Commands, from `contracts/`:
+
+| Command                                                                                                                                                   | Result                                                                                                                                                                                                                                                            |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm compile`                                                                                                                                            | the existing build (`use_literal_content = true`), unchanged                                                                                                                                                                                                      |
+| `pnpm run deploy sepolia-forge-spike --skip-prompts`                                                                                                      | deploys the implementation (create2) and the proxy, owned by the deployer; records in `deployments/sepolia-forge-spike`                                                                                                                                           |
+| `pnpm verify sepolia-forge-spike etherscan`, right after the deploy                                                                                       | 3 failures: "Unable to locate ContractCode" for the proxy's address (Etherscan had not indexed it yet), then "Max calls per sec rate limit reached (3/sec)" for the other two (friction 16)                                                                       |
+| the same with `--min-interval 1000`, twice, about a minute apart                                                                                          | the proxy (and the `GreetingsRegistry` alias at its address) is "already verified" (Etherscan matched it on its own); the implementation is "Unable to locate ContractCode" on the first try (made by the create2 factory, indexed later), then "is now verified" |
+| Etherscan's `verifyproxycontract` with `expectedimplementation`, by hand with `curl` (friction 15)                                                        | "The proxy's ... implementation contract is found at 0xc7e5... and is successfully updated"; `getsourcecode` now gives `Proxy: 1`, `Implementation: 0xc7e5...`                                                                                                    |
+| submitting the proxy record's own standard-JSON input (its metadata, its `argsData`) by hand                                                              | accepted, then "Already Verified": Etherscan keeps its similar match                                                                                                                                                                                              |
+| `pnpm fixture`                                                                                                                                            | `Deployments.g.sol` now knows `sepolia` and `sepolia-forge-spike` on chain 11155111; without `ROCKETH_ENVIRONMENT` it refuses to choose ("set ROCKETH_ENVIRONMENT to the one to read")                                                                            |
+| `ROCKETH_ENVIRONMENT=sepolia-forge-spike forge test --fork-url <sepolia rpc> --match-contract Deployment`                                                 | 11 pass, after the template fix below; before it, 2 failed (`test_proxyIsOwnedByAdmin`, `test_adminUpgradeKeepsTheMessages`), since they hard-coded anvil's account 1 as `admin`                                                                                  |
+| `pnpm execute sepolia-forge-spike scripts/setMessage.ts "hello from the forge spike (ts)"`                                                                | [`0x00bed3bf...`](https://sepolia.etherscan.io/tx/0x00bed3bf499ca685d875668d93fd34c00c6ba38e7504e65b80c9b448108bfcba), message set                                                                                                                                |
+| `pnpm script sepolia-forge-spike script/SetMessage.s.sol --sig "run(string)" "hello from the forge spike (forge script)" --broadcast --private-key <key>` | the transaction [`0xccc25c98...`](https://sepolia.etherscan.io/tx/0xccc25c986cc487fae28524e3f67bae4e59b4736b1451855d7e0105c92c0fb122) is mined and fails, out of gas (friction 17)                                                                                |
+| the same with `--skip-simulation`                                                                                                                         | [`0x6b36d0bf...`](https://sepolia.etherscan.io/tx/0x6b36d0bfb57f4520bb3698c7d872ee95d34c5df42f360efd3ac776862f5a7d51), message set; `before` shows the TS script's message                                                                                        |
+
+Template fix: `GreetingsRegistryDeployment.t.sol` no longer hard-codes `admin`; `setUp()` reads it from the deploy script's `linkedData.admin` in the record of the environment it runs against (`generated/solidity/fixture/deployments/` for the fixture, `deployments/<environment>/` on a fork), which `fs_permissions` already allows. The same tests now pass on the fixture, on localhost and on `sepolia-forge-spike`.
 
 ## Friction, bugs and gaps
 
@@ -154,7 +184,7 @@ The stale-fixture message says `rocketh-forge artifacts && rocketh-forge solidit
 
 ### 12. low: what Solidity cannot see
 
-A forge test reads a deployment's address, code and constructor arguments, but not its `linkedData` (the deploy script's `prefix` and `admin`) nor the named accounts (`admin` is account 1 here). The ported tests hard-code `ADMIN` and the empty prefix, with a comment. Recommendations: a `deployer.linkedData(name)` returning the JSON (forge's `vm.parseJson*` does the rest), and `deployer.namedAccount("admin")` for the fixture.
+A forge test reads a deployment's address, code and constructor arguments, but not its `linkedData` (the deploy script's `prefix` and `admin`) nor the named accounts (`admin` is account 1 here). The ported tests read `admin` from the record's `linkedData` with `vm.readFile` and the record's path (which they have to know), and hard-code the empty prefix. Recommendations: a `deployer.linkedData(name)` returning the JSON (forge's `vm.parseJson*` does the rest), and `deployer.namedAccount("admin")` for the fixture.
 
 ### 13. low: the fixture run prints the whole deployment
 
@@ -164,6 +194,43 @@ A forge test reads a deployment's address, code and constructor arguments, but n
 
 The packed `@rocketh/forge` declares `"@rocketh/node": "^0.23.0"` as a peer, which the published `@rocketh/node@0.23.0` satisfies but cannot work with (it has no `./typed-artifacts` export, which `rocketh-forge` imports; not tried, read from the package's `exports`). Fine once changesets bump `@rocketh/node` to 0.24.0 before publishing, but worth a check in the release: the peer should be the version that ships `typed-artifacts`. `@rocketh/core` is pinned exactly (`"0.27.0"`, from `workspace:*`), so a later core patch makes two copies.
 
+### 15. medium: `rocketh-verify` submits the proxy alias, and cannot mark a proxy
+
+`deployViaProxy` writes three records; `GreetingsRegistry` has the proxy's address and `argsData` but the implementation's metadata (its `compilationTarget` is `src/GreetingsRegistry/GreetingsRegistry.sol:GreetingsRegistry`). `rocketh-verify etherscan` submits every record, the alias first (alphabetical), so it asks Etherscan to verify the implementation's sources at the proxy's address, with the proxy's constructor arguments. Seen on the first run, before Etherscan had indexed the proxy:
+
+```
+verifying GreetingsRegistry (0x13b81d3912c9bdbbc0c4e34e52c8142ba92ed8cd) ...
+contract GreetingsRegistry failed to submit : "NOTOK" : "Unable to locate ContractCode at 0x13b8..."
+```
+
+Once indexed, that submission can only fail (and spends a rate-limited call); here it did no harm, because Etherscan had already matched the `EIP173Proxy` bytecode to an earlier verification, so the alias was "already verified" by the time it was tried. A proxy whose bytecode Etherscan does not know yet would get a failed verification for the alias before its own record is tried. There is also no way to mark the proxy: Etherscan's `verifyproxycontract` had to be called by hand:
+
+```bash
+curl -X POST "https://api.etherscan.io/v2/api?chainid=11155111" -d module=contract -d action=verifyproxycontract \
+  -d address=<proxy> -d expectedimplementation=<implementation> -d apikey=$ETHERSCAN_API_KEY
+```
+
+The CLI also has no option to pick deployments (`deploymentNames` exists in `run()`'s options but not on the command line). Recommendations: skip a record that has an `implementation` field (or shares its address with a `<name>_Proxy` record); after verifying `<name>_Proxy` and `<name>_Implementation`, call `verifyproxycontract` (and Blockscout's equivalent); expose `--deployments <names>`.
+
+### 16. low: `rocketh-verify etherscan` neither paces nor retries
+
+Without `--min-interval`, the first run hit "Max calls per sec rate limit reached (3/sec)" on 2 of 3 contracts (each contract makes a `getabi` call then a submission). Right after a deploy, Etherscan answers "Unable to locate ContractCode" for about a minute, longer for a contract made by a factory (the create2 implementation), and the tool gives up on it. Both are transient; the user re-runs. Recommendations: a default interval of about 350 ms for Etherscan, and a few retries with a delay on "Unable to locate ContractCode" and on the rate-limit message.
+
+### 17. medium (forge, not rocketh): `forge script --broadcast` underestimates gas on today's Sepolia
+
+Sepolia charges far more gas than forge's local EVM (`prague`): the proxy deployment used 4,370,704 gas, the implementation 7,135,799, and the TS script's `setMessage` 579,901, against 179,388 for the same call in `cast call --trace` (local execution) and 766,077 from the node's `eth_estimateGas`. Probably a later hardfork's repricing, not identified further. rocketh is not affected (it asks the node to estimate; the TS script passes `gas: 1000000`), but `forge script` sets the gas limit from its local simulation (247,778 here), so the transaction is mined and fails out of gas, which costs a transaction:
+
+```bash
+pnpm script sepolia-forge-spike script/SetMessage.s.sol --sig "run(string)" "..." --broadcast --private-key <key>
+# Error: Transaction Failure: 0xccc25c98...   (gasUsed 244,289 of a 247,778 limit, status 0)
+```
+
+`--skip-simulation` (forge then estimates through the node) works. Recommendation for the template: say so next to `pnpm script` in the README, or put `--skip-simulation` in the script for non-local environments. The fork tests are unaffected in what they assert, but their gas numbers are the local EVM's, not Sepolia's.
+
+### 18. low: addresses in rocketh's deploy log and records are not consistently checksummed
+
+The deploy log prints the implementation as `0xc7e5727816279E6D4c3Ef78fEe15D3E9Eb4b82E6` and the proxy as `0x13b81d3912c9bdbbc0c4e34e52c8142ba92ed8cd` (also lowercase in the `GreetingsRegistry` and `GreetingsRegistry_Proxy` records). Cosmetic, but it makes grepping a record for an address copied from Etherscan miss.
+
 ### Template-side friction (not rocketh)
 
 - `pnpm deploy` is pnpm's own command: inside `contracts/` it has to be `pnpm run deploy` (already true on `main`; the root's `pnpm contracts:deploy` is fine).
@@ -172,19 +239,19 @@ The packed `@rocketh/forge` declares `"@rocketh/node": "^0.23.0"` as a peer, whi
 
 ## What a forge user still needs, Hardhat-free
 
-| Need                                                         | Today on this branch                                                                                      |
-| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| Compile, test, fuzz, coverage                                | forge, as usual                                                                                           |
-| Typed artifacts for TS deploy scripts                        | `rocketh-forge artifacts`                                                                                 |
-| Deploy, re-deploy, proxies, deterministic addresses, records | `rocketh` CLI, works                                                                                      |
-| Read deployments in forge tests and scripts                  | `rocketh-forge solidity`, works (frictions 2, 3, 12)                                                      |
-| Verification                                                 | `rocketh-verify`, works with `use_literal_content = true` (friction 1); not tried against a live explorer |
-| Export for a frontend, docs                                  | `rocketh-export`, `rocketh-doc`, work                                                                     |
-| Keys: mnemonic, Foundry keystore, hardware wallet            | only `privateKey` (friction 8)                                                                            |
-| TS tests with fixtures                                       | anvil plus a hand-written `loadFixture` (frictions 4, 5, 6)                                               |
-| Fork rehearsal                                               | anvil `--fork-url` and `rocketh --is-fork`; configured, not run                                           |
-| Deploy scripts in Solidity                                   | out of scope by ADR 0018                                                                                  |
-| A gas report of the deployment                               | `rocketh` prints totals; forge's `--gas-report` covers tests                                              |
+| Need                                                         | Today on this branch                                                                                                                           |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Compile, test, fuzz, coverage                                | forge, as usual                                                                                                                                |
+| Typed artifacts for TS deploy scripts                        | `rocketh-forge artifacts`                                                                                                                      |
+| Deploy, re-deploy, proxies, deterministic addresses, records | `rocketh` CLI, works                                                                                                                           |
+| Read deployments in forge tests and scripts                  | `rocketh-forge solidity`, works (frictions 2, 3, 12)                                                                                           |
+| Verification                                                 | `rocketh-verify`, works with `use_literal_content = true` (friction 1); verified on Sepolia Etherscan, proxy marked by hand (frictions 15, 16) |
+| Export for a frontend, docs                                  | `rocketh-export`, `rocketh-doc`, work                                                                                                          |
+| Keys: mnemonic, Foundry keystore, hardware wallet            | only `privateKey` (friction 8)                                                                                                                 |
+| TS tests with fixtures                                       | anvil plus a hand-written `loadFixture` (frictions 4, 5, 6)                                                                                    |
+| Fork rehearsal                                               | anvil `--fork-url` and `rocketh --is-fork`; configured, not run                                                                                |
+| Deploy scripts in Solidity                                   | out of scope by ADR 0018                                                                                                                       |
+| A gas report of the deployment                               | `rocketh` prints totals; forge's `--gas-report` covers tests                                                                                   |
 
 ## Recommendations, in order
 
