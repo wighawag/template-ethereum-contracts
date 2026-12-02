@@ -55,7 +55,7 @@ contract GreetingsRegistryDeploymentTest is Test {
     }
 
     // `forge test` reads the fixture; `ROCKETH_ENVIRONMENT=localhost forge test --fork-url
-    //  http://127.0.0.1:8545` runs the same tests against what `pnpm deploy localhost` deployed
+    //  http://127.0.0.1:8545` runs the same tests against what `pnpm run deploy localhost` deployed
     function test_readsTheSelectedEnvironment() public view {
         assertEq(
             deployer.environment(),

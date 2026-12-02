@@ -72,7 +72,7 @@ Contracts are compiled and tested by forge; deploy scripts are TypeScript, run b
 
 1. `forge build --skip test --skip script` compiles `src/` into `out/`. Tests and scripts are skipped because they import `generated/solidity/`, which does not exist yet on a fresh clone.
 2. `rocketh-forge artifacts` turns `out/` into typed artifacts, `generated/artifacts/` and `generated/abis/`: the same modules hardhat-deploy generates for a Hardhat project, so `deploy/` and `rocketh/` import `artifacts.GreetingsRegistry` as before. `pnpm compile` is these two steps. The TypeScript mode is set once, in `contracts/package.json` under `"rocketh-forge"` (`{"artifacts": {"mode": "typescript"}}`), so every `rocketh-forge` invocation, including the one a stale fixture suggests, uses it.
-3. `rocketh -e <environment>` runs `deploy/` against the environment's node (`anvil` for `localhost`), and records the deployments in `deployments/<environment>/`. `pnpm deploy <environment>` (`pnpm run deploy` inside `contracts/`, since `pnpm deploy` is a pnpm command).
+3. `rocketh -e <environment>` runs `deploy/` against the environment's node (`anvil` for `localhost`), and records the deployments in `deployments/<environment>/`. `pnpm contracts:deploy <environment>` from the root, `pnpm run deploy <environment>` inside `contracts/` (there, `pnpm deploy` is pnpm's own command, not the script).
 4. `rocketh-forge solidity` runs `deploy/` on a fresh anvil (chain 31337, started and stopped for the run), takes its state as the **fixture**, and writes `generated/solidity/Deployments.g.sol`: a `Deployer` with one typed accessor per deployment, so a forge test or script reads `getDeployer().GreetingsRegistry()`. `pnpm fixture` runs it; it prints only warnings and the deploy scripts' own `console.log` (`pnpm fixture --verbose` shows the deployment's progress).
 5. `forge test` runs the tests. A test that calls `getDeployer()` starts from the fixture, which is what your deploy scripts deploy; `ROCKETH_ENVIRONMENT=<environment> forge test --fork-url <its node>` runs the same tests against a deployment rocketh recorded.
 
@@ -183,6 +183,8 @@ Or run a forge script, which finds the contract by name through `getDeployer()` 
 pnpm contracts:script <network> script/SetMessage.s.sol --sig "run(string)" "hello" --broadcast --private-key <key>
 ```
 
+The `script` command passes `--skip-simulation`, so forge asks the node for each transaction's gas limit instead of taking it from its own simulation: on a live network (Sepolia today) the gas a call uses can be far above what forge's local EVM measures, and a transaction sent with the simulated limit is mined and fails out of gas. On anvil both agree, so it changes nothing there.
+
 ### Verify Contracts
 
 ```bash skip
@@ -232,6 +234,7 @@ Networks are environments in [`contracts/rocketh/config.ts`](contracts/rocketh/c
 [`contracts/foundry.toml`](contracts/foundry.toml) sets what the rocketh side relies on:
 
 - `solc_version`: the compiler of `src/`, and the one `rocketh-forge solidity` compiles `Deployments.g.sol` for (a contract built by another version gets an interface instead of its type);
+- `evm_version = "prague"`: forge's default for solc 0.8.28, pinned so that a forge upgrade does not change the bytecode. A chain that has not activated Pectra needs an older version (`"cancun"`, `"shanghai"`, ...), set before deploying there;
 - `optimizer` on: the deployments are made from this build, and the fixture with it;
 - `use_literal_content = true`: the solc metadata, which rocketh records with each deployment, keeps the sources, which `rocketh-verify` submits to block explorers;
 - `fs_permissions` to read `./generated` and `./deployments`: the generated Solidity reads the fixture and the deployment records at test time;
@@ -442,6 +445,8 @@ Anything else stays a `devDependency`. When you add an extension in `contracts/r
 | `DEPLOYER_PRIVATE_KEY`   | The deployer's key on a real network, in `.env.<network>.local`, read in `rocketh/config.ts`            |
 | `ETHERSCAN_API_KEY`      | API key for contract verification                                                                       |
 | `ROCKETH_ENVIRONMENT`    | Which deployments `getDeployer()` reads in a forge test or script (default: the fixture on chain 31337) |
+
+The `contracts/` scripts load these with [ldenv](https://github.com/wighawag/ldenv): `.env`, `.env.local`, then `.env.<mode>` and `.env.<mode>.local`, the mode being the first argument (`pnpm run deploy sepolia` reads `.env.sepolia.local`). A script refers to a variable built from the mode as `@@{ETH_NODE_URI_@@MODE}`. The root scripts forward the mode with `ldrun`, which loads nothing: the package's `ldenv` loads its own files.
 
 There is no mnemonic support and no secret store: rocketh signs with the `privateKey` protocol of `@rocketh/signer`, or with any signer protocol you register (see [Named accounts and signers](https://rocketh.dev/documentation/named-accounts/)).
 

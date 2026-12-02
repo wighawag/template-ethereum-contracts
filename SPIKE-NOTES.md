@@ -69,6 +69,25 @@ Commands run (from `contracts/` unless said otherwise):
 
 Security note: the Alchemy key in `ETH_NODE_URI_sepolia` (from the git-ignored `contracts/.env.sepolia-forge-spike.local`) appeared in a previous job's tool output. It was never committed. Rotating it is the owner's call; this round took no action on it and kept the RPC URL out of its output.
 
+## Round 3: template fixes (pnpm run deploy, ldenv 0.8, evm_version, forge script gas)
+
+- **ldenv 0.6.0 to 0.8.0** (the latest on npm; 0.7.0 is still the JS implementation with 0.6's syntax, 0.8.0 is a native binary with the syntax the README documents). What 0.8.0 does, checked in a scratch folder: `@@ETH_NODE_URI_:MODE` is an error ("@@ETH_NODE_URI_ is not set"), `@@{ETH_NODE_URI_@@MODE}` builds the name from the mode, hyphens included (`sepolia-forge-spike`); with `-n ROCKETH_ENVIRONMENT` the mode is `@@ROCKETH_ENVIRONMENT` (`@@MODE` is then unset); extra arguments go to the LAST of several `~~` commands; an empty `@@{X-}` stays an empty argument (so a flag cannot be dropped per environment). Changed: `node:fork` is `ldenv anvil --fork-url @@{ETH_NODE_URI_@@MODE} @@`, `script` is `ldenv -n ROCKETH_ENVIRONMENT forge script --skip-simulation --rpc-url @@{ETH_NODE_URI_@@ROCKETH_ENVIRONMENT} @@`. The root scripts forward with `ldrun` (loads nothing, as ldenv 0.8's README recommends for a root that only forwards); `contracts:export` was `pnpm --filter ./contracts export @@MODE @@`, without ldenv, so `@@MODE` reached the package literally; it is now `ldrun pnpm run --filter ./contracts export @@MODE @@`. rocketh itself still depends on `ldenv@0.6.0` as a library (`loadEnv`); that copy is untouched.
+- **`--skip-simulation` always**: forge then asks the node for each transaction's gas limit. It is passed for every environment, local included, since ldenv cannot add an argument for some modes only (an empty variable stays an empty argument) and on anvil the node's estimate is as good as forge's.
+- **`evm_version = "prague"`** in `foundry.toml`, forge's default for solc 0.8.28 (`forge config` before the change says `prague`; the Sepolia records' metadata too), pinned with a comment for chains without Pectra; README note under "forge Configuration".
+- **`pnpm run deploy`** in the README, `rocketh/config.ts` and the deployment test's comment.
+
+Commands run (Foundry 1.7.1, from the root unless said otherwise):
+
+| Command                                                                                                                                         | Result                                                                                                 |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `pnpm install`                                                                                                                                  | `ldenv` 0.6.0 to 0.8.0 (and the `@ldenv/<platform>` binaries)                                          |
+| `pnpm test`, `pnpm contracts:lint`, `pnpm format:check`, `pnpm build`                                                                           | pass (28 forge tests, 5 TS tests)                                                                      |
+| anvil on 8545, `pnpm contracts:deploy localhost --skip-prompts`, then `pnpm run deploy localhost --skip-prompts` in `contracts/`                | deploys, then reuses                                                                                   |
+| `pnpm contracts:script localhost script/SetMessage.s.sol --sig "run(string)" "..." --broadcast --private-key <anvil key 0>`                     | "SKIPPING ON CHAIN SIMULATION", then "ONCHAIN EXECUTION COMPLETE & SUCCESSFUL"                         |
+| `pnpm contracts:execute localhost scripts/setMessage.ts "..."`, `pnpm contracts:export localhost --ts <file>`                                   | work (the TS script reads the forge script's message)                                                  |
+| `pnpm deploy:dev localhost --ts <file>`, `pnpm deploy:watch localhost --ts <file>` (stopped after 25 s), in `contracts/`                        | deploy and export                                                                                      |
+| `pnpm contracts:node:fork sepolia-forge-spike` (anvil on 8545, chain 11155111), `pnpm contracts:fork:deploy sepolia-forge-spike --skip-prompts` | the fork starts from `ETH_NODE_URI_sepolia-forge-spike`; the fork deploy reuses the Sepolia deployment |
+
 ## What worked (commands run)
 
 Round 1, with the `c98fe997` packs; round 2 above re-ran the main ones.
@@ -294,7 +313,7 @@ pnpm script sepolia-forge-spike script/SetMessage.s.sol --sig "run(string)" "...
 # Error: Transaction Failure: 0xccc25c98...   (gasUsed 244,289 of a 247,778 limit, status 0)
 ```
 
-`--skip-simulation` (forge then estimates through the node) works. Recommendation for the template: say so next to `pnpm script` in the README, or put `--skip-simulation` in the script for non-local environments. The fork tests are unaffected in what they assert, but their gas numbers are the local EVM's, not Sepolia's.
+`--skip-simulation` (forge then estimates through the node) works. Recommendation for the template: say so next to `pnpm script` in the README, or put `--skip-simulation` in the script for non-local environments. Done in round 3: the `script` command always passes `--skip-simulation` (see "Round 3"), and the README says why. The fork tests are unaffected in what they assert, but their gas numbers are the local EVM's, not Sepolia's.
 
 ### 18. low: addresses in rocketh's deploy log and records are not consistently checksummed
 
@@ -304,9 +323,11 @@ The deploy log prints the implementation as `0xc7e5727816279E6D4c3Ef78fEe15D3E9E
 
 ### Template-side friction (not rocketh)
 
-- `pnpm deploy` is pnpm's own command: inside `contracts/` it has to be `pnpm run deploy` (already true on `main`; the root's `pnpm contracts:deploy` is fine).
-- The template pins `ldenv@^0.6.0`, whose syntax (`@@ETH_NODE_URI_:MODE`, extra arguments going to the FIRST of several `~~` commands) differs from the current ldenv README (`@@{ETH_NODE_URI_@@MODE}`), which is what one reads on npm.
-- forge's default EVM version for solc 0.8.28 is `prague` (Hardhat 3 used `cancun`); a chain without Pectra needs `evm_version` in `foundry.toml`.
+All three fixed on this branch (see "Round 3" above).
+
+- `pnpm deploy` is pnpm's own command: inside `contracts/` it has to be `pnpm run deploy` (already true on `main`; the root's `pnpm contracts:deploy` is fine). The README, `rocketh/config.ts` and a test comment now say `pnpm run deploy`; the script keeps its name, as on `main`.
+- The template pinned `ldenv@^0.6.0`, whose syntax (`@@ETH_NODE_URI_:MODE`, extra arguments going to the FIRST of several `~~` commands) differs from the current ldenv README (`@@{ETH_NODE_URI_@@MODE}`), which is what one reads on npm. Now on `ldenv@^0.8.0`.
+- forge's default EVM version for solc 0.8.28 is `prague` (Hardhat 3 used `cancun`); a chain without Pectra needs `evm_version` in `foundry.toml`. Now pinned to `prague` with a comment, and a README note.
 
 ## What a forge user still needs, Hardhat-free
 

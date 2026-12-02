@@ -8,6 +8,9 @@ script = "script"
 libs = ["node_modules"]
 auto_detect_remappings = false
 solc_version = "0.8.28"
+# forge's default for solc 0.8.28, pinned so a forge upgrade does not change the bytecode;
+# a chain without Pectra needs an older one ("cancun", "shanghai", ...)
+evm_version = "prague"
 # the deployments are made from this build, so it is the production one
 optimizer = true
 optimizer_runs = 999999

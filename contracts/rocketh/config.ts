@@ -17,7 +17,7 @@ export const config = {
 			// the node's first account: anvil holds its key
 			default: 0,
 			// on a real network rocketh signs with a key read from the environment
-			//  (`.env.sepolia.local`, loaded by ldenv for `pnpm deploy sepolia`)
+			//  (`.env.sepolia.local`, loaded by ldenv for `pnpm run deploy sepolia`)
 			sepolia: `privateKey:${process.env.DEPLOYER_PRIVATE_KEY}`,
 			'sepolia-forge-spike': `privateKey:${process.env.DEPLOYER_PRIVATE_KEY}`,
 		},

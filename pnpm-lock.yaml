@@ -9,8 +9,8 @@ importers:
   .:
     devDependencies:
       ldenv:
-        specifier: ^0.6.0
-        version: 0.6.0
+        specifier: ^0.8.0
+        version: 0.8.0
       set-defaults:
         specifier: ^0.0.5
         version: 0.0.5
@@ -70,8 +70,8 @@ importers:
         specifier: github:foundry-rs/forge-std#v1.9.4
         version: https://codeload.github.com/foundry-rs/forge-std/tar.gz/1eea5bae12ae557d589f9f0f0edae2faa47cb262
       ldenv:
-        specifier: ^0.6.0
-        version: 0.6.0
+        specifier: ^0.8.0
+        version: 0.8.0
       prettier:
         specifier: ^3.10.1
         version: 3.10.1
@@ -356,6 +356,31 @@ packages:
     engines: {node: '>=20'}
     peerDependencies:
       hono: ^4 || ^5.0.0-0
+
+  '@ldenv/darwin-arm64@0.8.0':
+    resolution: {integrity: sha512-JaEv4x09oBLpdIdNCGekTw5nr3OVkKLQEwJY6KkxdZWuyRTRbAvBMDDUtY4WQIk/5VQ6TeWXbKnUguBNpwhiTA==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@ldenv/darwin-x64@0.8.0':
+    resolution: {integrity: sha512-owNRcCHRSkfZMAJ+0WVssHwCF99TPVGxYyToSRaelq/cH0j2OZdPPtXSZYYRvU4peTsQyJaFkfPdFSZynaqzxw==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@ldenv/linux-arm64@0.8.0':
+    resolution: {integrity: sha512-2MF907KzVb3TchyfRyUXf+252GQ3ueok3hIYSnG/C0zYIbbOQ0hxd8w3CvYO4dusbLWGzlgORJc037DYrkLSbw==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@ldenv/linux-x64@0.8.0':
+    resolution: {integrity: sha512-bcM2ix6/DeIHJwFpoCMdyhzqORPA/cQpLq4efFaOJh3AtFyJREqYTxHkM7oUJz44HfyToNuNlRj5vlRzHCh/zw==}
+    cpu: [x64]
+    os: [linux]
+
+  '@ldenv/windows-x64@0.8.0':
+    resolution: {integrity: sha512-BbrX8KQvJUB1HmS9OF4jbh0c0rW1ELwq9ITJb0XKTkp9DJg8fYu4lPJ9hj0XNuw3xndAKbsdwvVQpiCF2SEuog==}
+    cpu: [x64]
+    os: [win32]
 
   '@libsql/client@0.17.4':
     resolution: {integrity: sha512-lYayFWasDV78A+TjlEhr6ubb3odBV6OHjb+wdp8VQcyWWAEIjuwbCHaraEUS4m4yWoo0BvZo96It4VdzZRmRWw==}
@@ -889,6 +914,11 @@ packages:
     resolution: {integrity: sha512-3k5fC5/ZszgMKV3CBDpn5HucU/hyILk9MXUpOXO350sJB5SbS7KVX+HSnXazV8srboWr3b9cdS3f84QPOQTPfg==}
     hasBin: true
 
+  ldenv@0.8.0:
+    resolution: {integrity: sha512-mP4omRertjIS6WiOLwkt4o44tZfnQRC4Drbeqw9N6F03J0siv0zRt7Dri0WVIW05rd90byzZLqneTwogl0REeA==}
+    engines: {node: '>=18'}
+    hasBin: true
+
   libsql@0.5.29:
     resolution: {integrity: sha512-8lMP8iMgiBzzoNbAPQ59qdVcj6UaE/Vnm+fiwX4doX4Narook0a4GPKWBEv+CR8a1OwbfkgL18uBfBjWdF0Fzg==}
     cpu: [x64, arm64, wasm32, arm]
@@ -1304,6 +1334,21 @@ snapshots:
   '@hono/node-server@2.1.5(hono@4.13.14)':
     dependencies:
       hono: 4.13.14
+
+  '@ldenv/darwin-arm64@0.8.0':
+    optional: true
+
+  '@ldenv/darwin-x64@0.8.0':
+    optional: true
+
+  '@ldenv/linux-arm64@0.8.0':
+    optional: true
+
+  '@ldenv/linux-x64@0.8.0':
+    optional: true
+
+  '@ldenv/windows-x64@0.8.0':
+    optional: true
 
   '@libsql/client@0.17.4':
     dependencies:
@@ -1961,6 +2006,14 @@ snapshots:
       dotenv: 16.6.1
       dotenv-expand: 10.0.0
       lodash-es: 4.18.1
+
+  ldenv@0.8.0:
+    optionalDependencies:
+      '@ldenv/darwin-arm64': 0.8.0
+      '@ldenv/darwin-x64': 0.8.0
+      '@ldenv/linux-arm64': 0.8.0
+      '@ldenv/linux-x64': 0.8.0
+      '@ldenv/windows-x64': 0.8.0
 
   libsql@0.5.29:
     dependencies:
