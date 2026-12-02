@@ -15,16 +15,16 @@ import {IGreetingsRegistry_Proxy} from "../../../generated/solidity/DeploymentIn
 /// chain, so these tests run against what `rocketh -e <environment>` deploys, not against a
 /// contract the test constructs itself (see GreetingsRegistry.t.sol for those).
 contract GreetingsRegistryDeploymentTest is Test {
-    // `admin` in rocketh/config.ts is the node's account 1, which on the fixture chain is the second
-    // account of anvil's mnemonic. Named accounts are not exposed to Solidity, hence the literal.
-    address internal constant ADMIN =
-        0x70997970C51812dc3A010C7d01b50e0d17dc79C8;
     // ERC-1967's implementation slot
     bytes32 internal constant IMPLEMENTATION_SLOT =
         0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
 
     Deployer internal deployer;
     GreetingsRegistry internal registry;
+    // `admin` in rocketh/config.ts: the node's account 1 on the fixture chain, the deployer on
+    //  sepolia-forge-spike. Named accounts are not exposed to Solidity, so it is read from the
+    //  deploy script's linkedData in the deployment record.
+    address internal admin;
 
     address internal alice = address(0x1);
     address internal bob = address(0x2);
@@ -33,6 +33,25 @@ contract GreetingsRegistryDeploymentTest is Test {
         deployer = getDeployer();
         // a proxy's accessor returns the implementation's contract at the proxy's address
         registry = deployer.GreetingsRegistry();
+        admin = _linkedAdmin(deployer.environment());
+    }
+
+    function _linkedAdmin(
+        string memory environment
+    ) internal view returns (address) {
+        string memory folder =
+            keccak256(bytes(environment)) == keccak256("fixture")
+                ? "generated/solidity/fixture/deployments"
+                : string.concat("deployments/", environment);
+        string memory record = vm.readFile(
+            string.concat(
+                vm.projectRoot(),
+                "/",
+                folder,
+                "/GreetingsRegistry.json"
+            )
+        );
+        return vm.parseJsonAddress(record, ".linkedData.admin");
     }
 
     // `forge test` reads the fixture; `ROCKETH_ENVIRONMENT=localhost forge test --fork-url
@@ -56,7 +75,7 @@ contract GreetingsRegistryDeploymentTest is Test {
     }
 
     function test_proxyIsOwnedByAdmin() public view {
-        assertEq(deployer.GreetingsRegistry_Proxy().owner(), ADMIN);
+        assertEq(deployer.GreetingsRegistry_Proxy().owner(), admin);
     }
 
     function test_onlyAdminCanReinitialise() public {
@@ -117,7 +136,7 @@ contract GreetingsRegistryDeploymentTest is Test {
         // an accessor is an external call (to the RockethDeployer), so it is made before
         //  `vm.prank`, which applies to the next call only
         IGreetingsRegistry_Proxy proxy = deployer.GreetingsRegistry_Proxy();
-        vm.prank(ADMIN);
+        vm.prank(admin);
         proxy.upgradeTo(address(newImplementation));
 
         assertEq(

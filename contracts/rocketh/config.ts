@@ -19,12 +19,15 @@ export const config = {
 			// on a real network rocketh signs with a key read from the environment
 			//  (`.env.sepolia.local`, loaded by ldenv for `pnpm deploy sepolia`)
 			sepolia: `privateKey:${process.env.DEPLOYER_PRIVATE_KEY}`,
+			'sepolia-forge-spike': `privateKey:${process.env.DEPLOYER_PRIVATE_KEY}`,
 		},
 		admin: {
 			default: 1,
 			// the owner the sepolia proxy was deployed with: an address rocketh holds no key for,
 			//  so a step it has to sign goes through the unknown-signer flow
 			sepolia: '0xe53cd71271acadbeb0f64d9c8c62bbddc8ca9e66',
+			// the forge spike's own sepolia deployment: the deployer owns the proxy
+			'sepolia-forge-spike': 'deployer',
 		},
 	},
 	environments: {
@@ -33,6 +36,10 @@ export const config = {
 			chain: 31337,
 		},
 		sepolia: {
+			chain: 11155111,
+		},
+		// a second sepolia deployment, made from the forge build (see SPIKE-NOTES.md)
+		'sepolia-forge-spike': {
 			chain: 11155111,
 		},
 	},
