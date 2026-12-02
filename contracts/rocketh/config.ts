@@ -14,18 +14,32 @@ import {privateKey} from '@rocketh/signer';
 export const config = {
 	accounts: {
 		deployer: {
+			// the node's first account: anvil holds its key
 			default: 0,
+			// on a real network rocketh signs with a key read from the environment
+			//  (`.env.sepolia.local`, loaded by ldenv for `pnpm deploy sepolia`)
+			sepolia: `privateKey:${process.env.DEPLOYER_PRIVATE_KEY}`,
 		},
 		admin: {
 			default: 1,
+			// the owner the sepolia proxy was deployed with: an address rocketh holds no key for,
+			//  so a step it has to sign goes through the unknown-signer flow
+			sepolia: '0xe53cd71271acadbeb0f64d9c8c62bbddc8ca9e66',
 		},
 	},
 	environments: {
+		// `anvil` (pnpm node:local), on http://127.0.0.1:8545
 		localhost: {
 			chain: 31337,
-			overrides: {
-				autoMine: true,
-			},
+		},
+		sepolia: {
+			chain: 11155111,
+		},
+	},
+	chains: {
+		11155111: {
+			// unset, rocketh falls back to viem's public endpoint for the chain
+			rpcUrl: process.env.ETH_NODE_URI_sepolia,
 		},
 	},
 	data: {},
