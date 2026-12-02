@@ -71,9 +71,9 @@ We also recommend installing [Zellij](https://zellij.dev/) for an optimal develo
 Contracts are compiled and tested by forge; deploy scripts are TypeScript, run by rocketh. `@rocketh/forge` (its `rocketh-forge` command) is the bridge, in both directions:
 
 1. `forge build --skip test --skip script` compiles `src/` into `out/`. Tests and scripts are skipped because they import `generated/solidity/`, which does not exist yet on a fresh clone.
-2. `rocketh-forge artifacts --mode typescript` turns `out/` into typed artifacts, `generated/artifacts/` and `generated/abis/`: the same modules hardhat-deploy generates for a Hardhat project, so `deploy/` and `rocketh/` import `artifacts.GreetingsRegistry` as before. `pnpm compile` is these two steps.
+2. `rocketh-forge artifacts` turns `out/` into typed artifacts, `generated/artifacts/` and `generated/abis/`: the same modules hardhat-deploy generates for a Hardhat project, so `deploy/` and `rocketh/` import `artifacts.GreetingsRegistry` as before. `pnpm compile` is these two steps. The TypeScript mode is set once, in `contracts/package.json` under `"rocketh-forge"` (`{"artifacts": {"mode": "typescript"}}`), so every `rocketh-forge` invocation, including the one a stale fixture suggests, uses it.
 3. `rocketh -e <environment>` runs `deploy/` against the environment's node (`anvil` for `localhost`), and records the deployments in `deployments/<environment>/`. `pnpm deploy <environment>` (`pnpm run deploy` inside `contracts/`, since `pnpm deploy` is a pnpm command).
-4. `rocketh-forge solidity` runs `deploy/` on a fresh anvil (chain 31337, started and stopped for the run), takes its state as the **fixture**, and writes `generated/solidity/Deployments.g.sol`: a `Deployer` with one typed accessor per deployment, so a forge test or script reads `getDeployer().GreetingsRegistry()`. `pnpm fixture` runs it.
+4. `rocketh-forge solidity` runs `deploy/` on a fresh anvil (chain 31337, started and stopped for the run), takes its state as the **fixture**, and writes `generated/solidity/Deployments.g.sol`: a `Deployer` with one typed accessor per deployment, so a forge test or script reads `getDeployer().GreetingsRegistry()`. `pnpm fixture` runs it; it prints only warnings and the deploy scripts' own `console.log` (`pnpm fixture --verbose` shows the deployment's progress).
 5. `forge test` runs the tests. A test that calls `getDeployer()` starts from the fixture, which is what your deploy scripts deploy; `ROCKETH_ENVIRONMENT=<environment> forge test --fork-url <its node>` runs the same tests against a deployment rocketh recorded.
 
 Run steps 1, 2 and 4 again when a contract or a deploy script changes. A test reading a fixture older than the contracts fails in `setUp()` with the command to run.
@@ -231,6 +231,7 @@ Networks are environments in [`contracts/rocketh/config.ts`](contracts/rocketh/c
 
 [`contracts/foundry.toml`](contracts/foundry.toml) sets what the rocketh side relies on:
 
+- `solc_version`: the compiler of `src/`, and the one `rocketh-forge solidity` compiles `Deployments.g.sol` for (a contract built by another version gets an interface instead of its type);
 - `optimizer` on: the deployments are made from this build, and the fixture with it;
 - `use_literal_content = true`: the solc metadata, which rocketh records with each deployment, keeps the sources, which `rocketh-verify` submits to block explorers;
 - `fs_permissions` to read `./generated` and `./deployments`: the generated Solidity reads the fixture and the deployment records at test time;
@@ -365,15 +366,14 @@ contract GreetingsRegistryDeploymentTest is Test {
     }
 
     function test_storesTheMessageForTheCaller() public {
-        GreetingsRegistry registry = deployer.GreetingsRegistry();
         vm.prank(address(1));
-        registry.setMessage("hello world");
-        assertEq(registry.messages(address(1)), "hello world");
+        deployer.GreetingsRegistry().setMessage("hello world");
+        assertEq(deployer.GreetingsRegistry().messages(address(1)), "hello world");
     }
 }
 ```
 
-An accessor is an external call (to the `RockethDeployer` the generated code places), so call it before `vm.prank` or `vm.expectRevert`, which apply to the next call.
+An accessor reads the deployment records with cheatcodes only, never with a call, so `vm.prank` and `vm.expectRevert` apply to the call made on what it returns: `vm.prank(alice); deployer.GreetingsRegistry().setMessage("hi");` sends `setMessage` from `alice`.
 
 ## Linting
 

@@ -115,6 +115,26 @@ contract GreetingsRegistryDeploymentTest is Test {
         assertEq(registry.messages(alice), "updated greeting");
     }
 
+    // an accessor reads with cheatcodes only, so `vm.prank` applies to the call made on what it
+    //  returns, not to the accessor
+    function test_accessorUnderPrankCallsFromThePrankedAccount() public {
+        vm.prank(alice);
+        deployer.GreetingsRegistry().setMessage("hello from alice");
+        assertEq(registry.messages(alice), "hello from alice");
+        assertEq(registry.messages(address(this)), "");
+    }
+
+    function test_accessorUnderExpectRevert() public {
+        vm.prank(alice);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                GreetingsRegistry.InvalidMessage.selector,
+                ""
+            )
+        );
+        deployer.GreetingsRegistry().setMessage("");
+    }
+
     function test_revertsOnAnEmptyMessage() public {
         vm.prank(alice);
         vm.expectRevert(
@@ -133,11 +153,10 @@ contract GreetingsRegistryDeploymentTest is Test {
         registry.setMessage("before the upgrade");
 
         GreetingsRegistry newImplementation = new GreetingsRegistry("");
-        // an accessor is an external call (to the RockethDeployer), so it is made before
-        //  `vm.prank`, which applies to the next call only
-        IGreetingsRegistry_Proxy proxy = deployer.GreetingsRegistry_Proxy();
         vm.prank(admin);
-        proxy.upgradeTo(address(newImplementation));
+        deployer.GreetingsRegistry_Proxy().upgradeTo(
+            address(newImplementation)
+        );
 
         assertEq(
             address(
@@ -152,9 +171,10 @@ contract GreetingsRegistryDeploymentTest is Test {
 
     function test_onlyAdminCanUpgrade() public {
         GreetingsRegistry newImplementation = new GreetingsRegistry("");
-        IGreetingsRegistry_Proxy proxy = deployer.GreetingsRegistry_Proxy();
         vm.prank(alice);
         vm.expectRevert();
-        proxy.upgradeTo(address(newImplementation));
+        deployer.GreetingsRegistry_Proxy().upgradeTo(
+            address(newImplementation)
+        );
     }
 }
