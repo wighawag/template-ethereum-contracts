@@ -436,11 +436,11 @@ Anything else stays a `devDependency`. When you add an extension in `contracts/r
 
 ## Environment Variables
 
-| Variable                 | Description                                                                                           |
-| ------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `ETH_NODE_URI_<network>` | RPC endpoint for the network, read in `rocketh/config.ts` (and by `pnpm script` for forge)            |
-| `DEPLOYER_PRIVATE_KEY`   | The deployer's key on a real network, in `.env.<network>.local`, read in `rocketh/config.ts`          |
-| `ETHERSCAN_API_KEY`      | API key for contract verification                                                                     |
+| Variable                 | Description                                                                                             |
+| ------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `ETH_NODE_URI_<network>` | RPC endpoint for the network, read in `rocketh/config.ts` (and by `pnpm script` for forge)              |
+| `DEPLOYER_PRIVATE_KEY`   | The deployer's key on a real network, in `.env.<network>.local`, read in `rocketh/config.ts`            |
+| `ETHERSCAN_API_KEY`      | API key for contract verification                                                                       |
 | `ROCKETH_ENVIRONMENT`    | Which deployments `getDeployer()` reads in a forge test or script (default: the fixture on chain 31337) |
 
 There is no mnemonic support and no secret store: rocketh signs with the `privateKey` protocol of `@rocketh/signer`, or with any signer protocol you register (see [Named accounts and signers](https://rocketh.dev/documentation/named-accounts/)).
