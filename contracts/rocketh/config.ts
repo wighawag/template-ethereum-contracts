@@ -20,6 +20,7 @@ export const config = {
 			//  (`.env.sepolia.local`, loaded by ldenv for `pnpm run deploy sepolia`)
 			sepolia: `privateKey:${process.env.DEPLOYER_PRIVATE_KEY}`,
 			'sepolia-forge-spike': `privateKey:${process.env.DEPLOYER_PRIVATE_KEY}`,
+			'sepolia-verifier-test': `privateKey:${process.env.DEPLOYER_PRIVATE_KEY}`,
 		},
 		admin: {
 			default: 1,
@@ -28,6 +29,7 @@ export const config = {
 			sepolia: '0xe53cd71271acadbeb0f64d9c8c62bbddc8ca9e66',
 			// the forge spike's own sepolia deployment: the deployer owns the proxy
 			'sepolia-forge-spike': 'deployer',
+			'sepolia-verifier-test': 'deployer',
 		},
 	},
 	environments: {
@@ -40,6 +42,10 @@ export const config = {
 		},
 		// a second sepolia deployment, made from the forge build (see SPIKE-NOTES.md)
 		'sepolia-forge-spike': {
+			chain: 11155111,
+		},
+		// a fresh copy of it, to test rocketh-verify right after a deployment (see SPIKE-NOTES.md)
+		'sepolia-verifier-test': {
 			chain: 11155111,
 		},
 	},
