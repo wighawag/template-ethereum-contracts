@@ -1,0 +1,7 @@
+{
+  "branches": {
+    "main": {},
+    "verity": {"stem": "main"},
+    "forge": {"stem": "main"}
+  }
+}
