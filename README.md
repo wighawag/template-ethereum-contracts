@@ -183,7 +183,7 @@ Or run a forge script, which finds the contract by name through `getDeployer()` 
 pnpm contracts:script <network> script/SetMessage.s.sol --sig "run(string)" "hello" --broadcast --private-key <key>
 ```
 
-The `script` command passes `--skip-simulation`, so forge asks the node for each transaction's gas limit instead of taking it from its own simulation: on a live network (Sepolia today) the gas a call uses can be far above what forge's local EVM measures, and a transaction sent with the simulated limit is mined and fails out of gas. On anvil both agree, so it changes nothing there.
+On every environment but `localhost`, the `script` command passes `--skip-simulation` (with ldenv 0.9's `@@?{ROCKETH_ENVIRONMENT!=localhost:+--skip-simulation}`, which drops the argument on localhost), so forge asks the node for each transaction's gas limit instead of taking it from its own simulation: on a live network (Sepolia today) the gas a call uses can be far above what forge's local EVM measures, and a transaction sent with the simulated limit is mined and fails out of gas. On anvil both agree, so it is not needed there.
 
 ### Verify Contracts
 
