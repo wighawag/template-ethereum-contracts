@@ -2,9 +2,9 @@ name: Tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, forge]
   pull_request:
-    branches: [main]
+    branches: [main, forge]
   workflow_dispatch:
 
 jobs:
