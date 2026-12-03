@@ -28,6 +28,10 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: pnpm
 
+      # forge compiles and tests, anvil runs the fixture and the TS tests
+      - name: Setup Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+
       - name: Install dependencies
         run: pnpm install --ignore-scripts
 
