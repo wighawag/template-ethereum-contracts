@@ -2,22 +2,20 @@
 
 *.local
 
-# rocketh
+# rocketh: generated/ holds the typed artifacts (rocketh-forge artifacts) and the Solidity
+#  accessors with their fixture (rocketh-forge solidity), all regenerated
 generated
 /exports
 deployments/localhost
-deployments/hardhat*
 deployments/lan
 deployments/default
 _metadata
 
-# hardhat
-/coverage
-/coverage.json
-/.coverage-config.json
-/.coverage-data.json
+# foundry
+out
 cache
-artifacts
+broadcast
+lcov.info
 docs
 
 dist/

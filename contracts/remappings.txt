@@ -1,2 +1,3 @@
 forge-std/=node_modules/forge-std/src/
+@rocketh/proxy/=node_modules/@rocketh/proxy/
 src/=src/

@@ -10,17 +10,14 @@
 # rocketh
 generated
 deployments/localhost
-deployments/hardhat*
 deployments/lan
 _metadata
 
-# hardhat
-/coverage
-/coverage.json
-/.coverage-config.json
-/.coverage-data.json
+# foundry
+out
 cache
-artifacts
+broadcast
+lcov.info
 docs
 
 .vscode/*

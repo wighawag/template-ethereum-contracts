@@ -39,4 +39,11 @@ export default [
 			'one-contract-per-file': 'off',
 		},
 	},
+	{
+		// forge scripts run off-chain, and printing what they did is their output
+		files: ['**/*.s.sol'],
+		rules: {
+			'no-console': 'off',
+		},
+	},
 ];

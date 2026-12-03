@@ -5,7 +5,6 @@ import {
 	extensions,
 } from './config.js';
 import {setupEnvironmentFromFiles} from '@rocketh/node';
-import {setupHardhatDeploy} from 'hardhat-deploy/helpers';
 
 // ----------------------------------------------------------------------------
 // we re-export the artifacts, so they are easily available from the alias
@@ -15,14 +14,5 @@ export {artifacts};
 // useful for test and scripts, uses file-system
 const {loadAndExecuteDeploymentsFromFiles, loadEnvironmentFromFiles} =
 	setupEnvironmentFromFiles<Extensions, Accounts, Data>(extensions);
-const {loadEnvironmentFromHardhat} = setupHardhatDeploy<
-	Extensions,
-	Accounts,
-	Data
->(extensions);
 
-export {
-	loadEnvironmentFromHardhat,
-	loadEnvironmentFromFiles,
-	loadAndExecuteDeploymentsFromFiles,
-};
+export {loadEnvironmentFromFiles, loadAndExecuteDeploymentsFromFiles};
