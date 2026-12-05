@@ -14,7 +14,7 @@ Hardhat build, tests or deploy depends on it.
 package «template-ethereum-contracts-verity» where
   version := v!"0.0.0"
 
-require verity from git "https://github.com/lfglabs-dev/verity" @ "5a4ffbd41f3f472cec12ad7a9a1dacf598253769"
+require verity from git "https://github.com/lfglabs-dev/verity" @ "d84dbdb189348345331ecc7d531cc300b80cdc6f"
 
 /-- The Solidity read by `solidity_import`: editing it rebuilds the imports. -/
 input_dir soliditySources where
