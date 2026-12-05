@@ -8,7 +8,8 @@ optimizer off). This defines `greetings.model`, the Lean model that `Spec.lean`
 and `Proof.lean` run and reason about.
 
 `getLastMessages` is not imported: Verity cannot yet model its named
-`Message[]` struct-array return (see `verity/README.md`).
+`Message[]` return, memory arrays of a struct with a `string` member, or its
+early `while` exit (lfglabs-dev/verity#3030, see `verity/README.md`).
 -/
 
 namespace GreetingsRegistry

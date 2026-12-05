@@ -20,7 +20,8 @@ contract GreetingsRegistry is IGreetingsRegistry, Proxied {
     event MessageChanged(address indexed user, string message);
 
     /// @notice happen when trying to set an invalid greeting
-    error InvalidMessage();
+    /// @param message the greeting
+    error InvalidMessage(string message);
 
     string internal _prefix;
 
@@ -33,9 +34,9 @@ contract GreetingsRegistry is IGreetingsRegistry, Proxied {
     mapping(uint256 => MessagePointer) internal _messages;
     uint256 internal _lastMessage;
     // The text of each message lives beside MessagePointer rather than inside
-    // it: a struct of scalar members can be copied and deleted as a whole in
-    // storage, which is what keeps `_setMessage` within what Verity's
-    // Solidity importer can model (see verity/README.md).
+    // it: Verity's Solidity importer cannot yet write a struct literal with a
+    // string member to storage, nor read that member back
+    // (lfglabs-dev/verity#3102, see verity/README.md).
     mapping(uint256 => string) internal _messageText;
 
     // ------------------------------------------------------------------------
@@ -101,7 +102,7 @@ contract GreetingsRegistry is IGreetingsRegistry, Proxied {
 
     function _setMessage(address user, string calldata message) internal {
         if (bytes(message).length == 0) {
-            revert InvalidMessage();
+            revert InvalidMessage(message);
         }
         string memory actualMessage = string(
             abi.encodePacked(_prefix, message)
