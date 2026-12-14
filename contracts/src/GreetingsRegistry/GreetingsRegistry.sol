@@ -20,23 +20,20 @@ contract GreetingsRegistry is IGreetingsRegistry, Proxied {
     event MessageChanged(address indexed user, string message);
 
     /// @notice happen when trying to set an invalid greeting
-    error InvalidMessage();
+    /// @param message the greeting
+    error InvalidMessage(string message);
 
     string internal _prefix;
 
     struct MessagePointer {
         uint256 previous;
         address account;
+        string message;
         uint256 timestamp;
     }
     mapping(address => uint256) internal _accountToMessage;
     mapping(uint256 => MessagePointer) internal _messages;
     uint256 internal _lastMessage;
-    // The text of each message lives beside MessagePointer rather than inside
-    // it: a struct of scalar members can be copied and deleted as a whole in
-    // storage, which is what keeps `_setMessage` within what Verity's
-    // Solidity importer can model (see verity/README.md).
-    mapping(uint256 => string) internal _messageText;
 
     // ------------------------------------------------------------------------
     // CONSTRUCTOR / INITIALIZER
@@ -59,7 +56,7 @@ contract GreetingsRegistry is IGreetingsRegistry, Proxied {
 
     /// @notice the greeting for each account
     function messages(address account) external view returns (string memory) {
-        return _messageText[_accountToMessage[account]];
+        return _messages[_accountToMessage[account]].message;
     }
 
     function getLastMessages(
@@ -77,7 +74,7 @@ contract GreetingsRegistry is IGreetingsRegistry, Proxied {
                 }
                 tmpMessages[numMessages] = Message({
                     account: message.account,
-                    message: _messageText[currentMessageId],
+                    message: message.message,
                     timestamp: message.timestamp
                 });
                 numMessages++;
@@ -101,7 +98,7 @@ contract GreetingsRegistry is IGreetingsRegistry, Proxied {
 
     function _setMessage(address user, string calldata message) internal {
         if (bytes(message).length == 0) {
-            revert InvalidMessage();
+            revert InvalidMessage(message);
         }
         string memory actualMessage = string(
             abi.encodePacked(_prefix, message)
@@ -118,22 +115,19 @@ contract GreetingsRegistry is IGreetingsRegistry, Proxied {
                 // Move prior message's data into the vacated slot and update its mapping
                 address priorAccount = _messages[prior].account;
                 _messages[previousMessageFromAccount] = _messages[prior];
-                _messageText[previousMessageFromAccount] = _messageText[prior];
                 _accountToMessage[priorAccount] = previousMessageFromAccount;
                 delete _messages[prior];
-                delete _messageText[prior];
             } else {
                 delete _messages[previousMessageFromAccount];
-                delete _messageText[previousMessageFromAccount];
             }
         }
 
         _messages[messageId] = MessagePointer({
             previous: _lastMessage,
             account: user,
+            message: actualMessage,
             timestamp: block.timestamp
         });
-        _messageText[messageId] = actualMessage;
         _accountToMessage[user] = messageId;
         _lastMessage = messageId;
         emit MessageChanged(user, actualMessage);

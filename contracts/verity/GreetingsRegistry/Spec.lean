@@ -88,20 +88,24 @@ def messages (o : DenoteOracle) (world : Verity.ContractState) (account : Nat) :
 
 /-! ## Custom errors -/
 
-/-- The revert data of `InvalidMessage()`: its selector, the first four bytes of
-the oracle's hash of the signature. With the oracle being Keccak this is
-`0x6eca2e4b`, the selector solc emits. -/
-def invalidMessageData (o : DenoteOracle) : List UInt8 :=
-  (wordBytes (o.keccakMemorySlice (signatureMemory "InvalidMessage()".toUTF8.data.toList) 0 16)).take 4
+/-- The selector of `InvalidMessage(string)`, `0xb427cbbb`: the first four bytes
+of `keccak256("InvalidMessage(string)")`. solc puts it in the AST and the
+imported code carries it as a literal, so no hash oracle is involved. -/
+def invalidMessageSelector : List UInt8 := [0xb4, 0x27, 0xcb, 0xbb]
+
+/-- The revert data of `InvalidMessage(message)`: the selector, then `message`
+ABI-encoded. -/
+def invalidMessageData (message : String) : List UInt8 :=
+  invalidMessageSelector ++ (abiString message).flatMap wordBytes
 
 /-! ## Claims for every state -/
 
-/-- `setMessage("")` reverts with `InvalidMessage()`, whatever the storage, the
-sender, the timestamp and the hash oracle: `if (bytes(message).length == 0)
-revert InvalidMessage();` -/
+/-- `setMessage("")` reverts with `InvalidMessage("")`, whatever the storage,
+the memory, the sender, the timestamp and the hash oracle:
+`if (bytes(message).length == 0) revert InvalidMessage(message);` -/
 def emptyMessageReverts : Prop :=
   ∀ (o : DenoteOracle) (world : Verity.ContractState) (sender timestamp : Nat),
-    setMessage o world sender timestamp "" = .revertWithData (invalidMessageData o)
+    setMessage o world sender timestamp "" = .revertWithData (invalidMessageData "")
 
 /-! ## Scenario claims
 
@@ -109,9 +113,11 @@ A fixed run from an empty registry (`_prefix` is `""`), with a mapping/Keccak
 oracle whose slots do not collide on these inputs. Kernel-checked executions of
 the imported model, like unit tests: they hold for these inputs only. -/
 
-/-- Distinct slots for the keys used below; not Keccak. -/
+/-- Separate storage for every entry used below; not Keccak. A mapping entry
+gets 256 slots (`MessagePointer` takes three), for keys below `2^172`; a hashed
+slot gets `2^20` slots of string data, far above every mapping entry. -/
 def scenarioOracle : DenoteOracle where
-  mappingSlot base key := 2 ^ 200 + base * 2 ^ 160 + key
+  mappingSlot base key := 2 ^ 200 + base * 2 ^ 180 + key * 2 ^ 8
   keccakMemorySlice mem offset size :=
     2 ^ 250 + (mem offset).val * 2 ^ 20 + (if size = 64 then (mem (offset + 32)).val else 0)
 
@@ -138,6 +144,17 @@ def greetingReplaced : Prop :=
     let w ← afterAliceThenBob
     let w ← after (setMessage scenarioOracle w alice 300 "bye")
     returned (messages scenarioOracle w alice)) = some (abiString "bye")
+
+/-- `bob` replacing his greeting takes the compaction path: his old entry (2)
+had a predecessor (alice's, 1), which `_setMessage` moves into the vacated
+slot, re-pointing alice to it, before appending bob's new entry (3). Both
+accounts still read their own greeting. -/
+def replacingMovesPrior : Prop :=
+  let w := do
+    let w ← afterAliceThenBob
+    after (setMessage scenarioOracle w bob 300 "bye")
+  (w.bind fun w => returned (messages scenarioOracle w alice)) = some (abiString "hello") ∧
+    (w.bind fun w => returned (messages scenarioOracle w bob)) = some (abiString "bye")
 
 /-- A greeting longer than 31 bytes takes solc's long-string storage path
 (length word, data at `keccak(slot)`), and still reads back. -/

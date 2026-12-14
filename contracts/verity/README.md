@@ -24,6 +24,7 @@ The first `pnpm contracts:verity` compiles Verity's importer, which takes about 
 | `GreetingsRegistry/Import.lean` | the `solidity_import` of `setMessage` and `messages`, with Hardhat's `default` solc profile |
 | `GreetingsRegistry/Spec.lean`   | the claims, as `Prop`s, and how a call is run                                               |
 | `GreetingsRegistry/Proof.lean`  | their proofs                                                                                |
+| `SymbolicExec.lean`             | contract-independent lemmas for running imported code with `simp` (memory, words, loops)    |
 | `AxiomAudit.lean`               | every theorem may rest only on `propext`, `Classical.choice`, `Quot.sound`                  |
 | `setup.sh`, `check.sh`          | what the two `pnpm` scripts run                                                             |
 
@@ -31,21 +32,20 @@ The first `pnpm contracts:verity` compiles Verity's importer, which takes about 
 
 ## What is proved
 
-- `emptyMessageReverts`: for every storage, sender, timestamp and hash oracle, `setMessage("")` reverts with `InvalidMessage()`. Proved by symbolic execution of the imported code.
-- `greetingsReadBack`, `greetingReplaced`, `longGreetingReadBack`: concrete runs from an empty registry (two accounts set greetings and read them back; a greeting is replaced; a greeting longer than 31 bytes takes solc's long-string storage path). These are kernel-checked executions, like unit tests: they hold for those inputs and one fixed hash oracle, not for all inputs.
+- `emptyMessageReverts`: for every storage, memory, sender, timestamp and hash oracle, `setMessage("")` reverts with `InvalidMessage("")`, byte for byte: the selector `0xb427cbbb` then the ABI-encoded empty string. Proved by symbolic execution of the imported code, including the encoding of the error in memory; the kernel takes about twenty seconds to check it.
+- `greetingsReadBack`, `greetingReplaced`, `replacingMovesPrior`, `longGreetingReadBack`: concrete runs from an empty registry (two accounts set greetings and read them back; a greeting is replaced; a replacement that compacts the list by moving another account's greeting, which keeps reading back; a greeting longer than 31 bytes takes solc's long-string storage path). These are kernel-checked executions, like unit tests: they hold for those inputs and one fixed hash oracle, not for all inputs.
 
 ## What is not
 
 - **Real Keccak.** Mapping slots and hashes go through an explicit oracle. The universal claim holds for every oracle; the scenarios fix one that does not collide on their inputs.
 - **The deployed bytecode.** The claims are about the imported model. solc's AST and storage layout, and Verity's Solidity-to-model translation, are trusted: see [guarantees](https://veritylang.com/guarantees) and [trust model](https://veritylang.com/trust-model).
-- **`getLastMessages`.** Verity cannot model its named `Message[]` struct-array return yet, so it is not imported.
+- **`getLastMessages`.** It is not imported: Verity cannot yet copy a storage struct with a `string` member into memory (`MessagePointer memory message = _messages[id]`), nor assign an element of a memory struct array with a `string` member from a struct literal or from another memory element (`tmpMessages[n] = Message({...})`, `messagesToReturn[i] = tmpMessages[i]`). Its `Message[]` return and its early `while` exit are supported since [lfglabs-dev/verity#3030](https://github.com/lfglabs-dev/verity/issues/3030).
 
 ## What the importer supports
 
-It accepts a [documented subset](https://github.com/lfglabs-dev/verity/blob/main/docs/SOLIDITY_IMPORT.md#supported-solidity) of Solidity, which grows release by release; anything else fails with a located diagnostic. To list what a function needs, add `collectUnsupported := true` to the profile: you get a report and no model. Two constraints shaped `GreetingsRegistry`:
+It accepts a [documented subset](https://github.com/lfglabs-dev/verity/blob/main/docs/SOLIDITY_IMPORT.md#supported-solidity) of Solidity, which grows release by release; anything else fails with a located diagnostic. To list what a function needs, add `collectUnsupported := true` to the profile: you get a report and no model.
 
-- a storage struct copied or deleted as a whole must have only scalar members, so each message's text lives in its own `mapping(uint256 => string) _messageText` beside the `MessagePointer` struct;
-- a custom error cannot take a `string` argument, so `InvalidMessage()` takes none.
+`GreetingsRegistry` is imported exactly as `main` has it: the constructs it once had to avoid (a `string` member in a mapping struct, a custom error with a `string` argument) are supported since [lfglabs-dev/verity#3028](https://github.com/lfglabs-dev/verity/issues/3028), [#3029](https://github.com/lfglabs-dev/verity/issues/3029) and [#3102](https://github.com/lfglabs-dev/verity/issues/3102).
 
 ## Importing another contract
 
@@ -77,9 +77,4 @@ Writing a contract in Lean has its own limits, listed in [capabilities](https://
 
 ## NixOS
 
-Verity runs `/usr/bin/sha256sum` by absolute path, which NixOS does not have ([lfglabs-dev/verity#3025](https://github.com/lfglabs-dev/verity/issues/3025)). Until that is fixed, provide it at that path (run `pnpm contracts:verity:setup` outside any overlay, it needs network) (for instance with `envfs`), or run the commands inside a bubblewrap overlay:
-
-```bash skip
-bwrap --dev-bind / / --tmpfs /usr/bin --ro-bind /usr/bin/env /usr/bin/env \
-  --ro-bind "$(readlink -f "$(command -v sha256sum)")" /usr/bin/sha256sum -- pnpm contracts:verity
-```
+Verity checks solc with `sha256sum`, which it looks for at fixed locations; on NixOS it finds the system one in `/run/current-system/sw/bin`.

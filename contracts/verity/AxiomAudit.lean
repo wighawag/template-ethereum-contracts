@@ -9,6 +9,7 @@ code (`Lean.ofReduceBool`). `scripts/verity-check.sh` fails on anything else. -/
 #print axioms GreetingsRegistry.Proof.emptyMessageReverts
 #print axioms GreetingsRegistry.Proof.greetingsReadBack
 #print axioms GreetingsRegistry.Proof.greetingReplaced
+#print axioms GreetingsRegistry.Proof.replacingMovesPrior
 #print axioms GreetingsRegistry.Proof.longGreetingReadBack
 #print axioms Native.OwnedCounter.Proofs.incrementByOwner
 #print axioms Native.OwnedCounter.Proofs.incrementOverflowReverts
