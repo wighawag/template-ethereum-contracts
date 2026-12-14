@@ -37,13 +37,13 @@ The first `pnpm contracts:verity` compiles Verity's importer, which takes about 
 
 - **Real Keccak.** Mapping slots and hashes go through an explicit oracle. The universal claim holds for every oracle; the scenarios fix one that does not collide on their inputs.
 - **The deployed bytecode.** The claims are about the imported model. solc's AST and storage layout, and Verity's Solidity-to-model translation, are trusted: see [guarantees](https://veritylang.com/guarantees) and [trust model](https://veritylang.com/trust-model).
-- **`getLastMessages`.** It is not imported: Verity cannot yet model its named `Message[]` return, memory arrays of a struct with a `string` member, or its early exit from the `while` loop ([lfglabs-dev/verity#3030](https://github.com/lfglabs-dev/verity/issues/3030)).
+- **`getLastMessages`.** It is not imported: Verity cannot yet copy a storage struct with a `string` member into memory (`MessagePointer memory message = _messages[id]`), nor assign an element of a memory struct array with a `string` member from a struct literal or from another memory element (`tmpMessages[n] = Message({...})`, `messagesToReturn[i] = tmpMessages[i]`). Its `Message[]` return and its early `while` exit are supported since [lfglabs-dev/verity#3030](https://github.com/lfglabs-dev/verity/issues/3030).
 
 ## What the importer supports
 
 It accepts a [documented subset](https://github.com/lfglabs-dev/verity/blob/main/docs/SOLIDITY_IMPORT.md#supported-solidity) of Solidity, which grows release by release; anything else fails with a located diagnostic. To list what a function needs, add `collectUnsupported := true` to the profile: you get a report and no model.
 
-One constraint still shapes `GreetingsRegistry`: a `string` member of a mapping struct can be copied and deleted with the whole struct, but not written from a struct literal or read on its own ([lfglabs-dev/verity#3102](https://github.com/lfglabs-dev/verity/issues/3102)). So each message's text lives in its own `mapping(uint256 => string) _messageText` beside the `MessagePointer` struct, where `main` keeps it inside the struct.
+`GreetingsRegistry` is imported exactly as `main` has it: the constructs it once had to avoid (a `string` member in a mapping struct, a custom error with a `string` argument) are supported since [lfglabs-dev/verity#3028](https://github.com/lfglabs-dev/verity/issues/3028), [#3029](https://github.com/lfglabs-dev/verity/issues/3029) and [#3102](https://github.com/lfglabs-dev/verity/issues/3102).
 
 ## Adding a contract
 

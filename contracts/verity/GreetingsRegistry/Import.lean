@@ -7,9 +7,10 @@ import Compiler.SolidityImport.Import
 optimizer off). This defines `greetings.model`, the Lean model that `Spec.lean`
 and `Proof.lean` run and reason about.
 
-`getLastMessages` is not imported: Verity cannot yet model its named
-`Message[]` return, memory arrays of a struct with a `string` member, or its
-early `while` exit (lfglabs-dev/verity#3030, see `verity/README.md`).
+`getLastMessages` is not imported: Verity cannot yet copy a storage struct
+with a `string` member into memory, nor assign an element of a memory struct
+array with a `string` member from a struct literal or another memory element
+(see `verity/README.md`).
 -/
 
 namespace GreetingsRegistry

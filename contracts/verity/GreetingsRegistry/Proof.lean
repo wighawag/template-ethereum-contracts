@@ -58,7 +58,7 @@ theorem guard_reverts (o : DenoteOracle) (world : Verity.ContractState) (sender 
     greetings.model, frame, abiString, invalidMessageData, invalidMessageSelector, wordBytes,
     execStmtList, execStmt, evalExpr, evalExprList, lookup_bind_same, lookup_bind_other,
     boolWord, wordNormalize, calldataloadWord, withTransactionContext, loop_zero, loop_succ,
-    pure, Except.pure, bind, Except.bind,
+    pure, Except.pure, bind,
     -- memory
     Verity.ContractState.writePhysicalMemoryValue, Verity.ContractState.writePhysicalMemoryWord,
     Verity.ContractState.installPhysicalMemory, DenoteMemory.Memory.slice, List.range_succ,

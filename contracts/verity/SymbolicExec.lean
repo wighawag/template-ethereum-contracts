@@ -43,7 +43,7 @@ theorem writeWord_writeWord (m : DenoteMemory.Memory) (offset : Nat) (w₁ w₂ 
     split
     · rfl
     · rename_i h
-      simp only [DenoteMemory.Memory.readByte, dif_neg h]
+      simp only [DenoteMemory.Memory.readByte, dite_eq_right h]
       split <;> split <;> first | rfl | omega
   · simp only [Nat.max_def]; split <;> (try split) <;> omega
 

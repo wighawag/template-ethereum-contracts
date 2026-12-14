@@ -308,7 +308,7 @@ pnpm contracts:lint
 
 ## Formal Verification (Verity)
 
-`contracts/verity/` proves properties of the Solidity in `contracts/src/` in Lean, with [Verity](https://veritylang.com)'s Solidity importer: the Solidity stays the source of truth, Verity turns the selected functions into a Lean model, and `lake build` checks the theorems about it. For example, `setMessage("")` is proved to revert with `InvalidMessage()` for every storage state and sender. It is opt-in and needs [elan](https://github.com/leanprover/elan):
+`contracts/verity/` proves properties of the Solidity in `contracts/src/` in Lean, with [Verity](https://veritylang.com)'s Solidity importer: the Solidity stays the source of truth, Verity turns the selected functions into a Lean model, and `lake build` checks the theorems about it. For example, `setMessage("")` is proved to revert with `InvalidMessage("")` for every storage state and sender. It is opt-in and needs [elan](https://github.com/leanprover/elan):
 
 ```bash skip
 pnpm contracts:verity:setup
