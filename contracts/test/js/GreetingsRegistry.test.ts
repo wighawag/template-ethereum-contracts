@@ -3,7 +3,7 @@ import {describe, it} from 'node:test';
 import {network} from 'hardhat';
 import {setupFixtures} from './utils/index.js';
 
-const connection = await network.connect();
+const connection = await network.create();
 const {networkHelpers} = connection;
 const {deployAll} = setupFixtures(connection);
 
