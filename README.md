@@ -107,16 +107,33 @@ pnpm contracts:deploy localhost --skip-prompts
 
 ### Deploy to Networks
 
-1. Configure your environment variables in `.env.local`:
+1. Declare the network in [`contracts/rocketh/config.ts`](contracts/rocketh/config.ts), with the accounts rocketh signs with there (`sepolia` is already declared, copy it):
+
+```typescript skip
+sepolia: {
+  chain: 11155111,
+  overrides: {
+    localAccounts: { mnemonic: configVariable("MNEMONIC_sepolia") },
+  },
+},
+```
+
+`deployer: { default: 0 }` is then the first account of that mnemonic. A network you do not declare uses the accounts of its Hardhat network instead (`MNEMONIC_<network>`, or `MNEMONIC`, see [Environment Variables](#environment-variables)).
+
+2. Give the mnemonic, in Hardhat's encrypted keystore (run it in `contracts/`):
 
 ```bash skip
-MNEMONIC_<network>="your mnemonic phrase"
+pnpm hardhat keystore set MNEMONIC_sepolia
+```
+
+or as an environment variable in `contracts/.env.local`, which wins over the keystore:
+
+```bash skip
+MNEMONIC_sepolia="your mnemonic phrase"
 ETHERSCAN_API_KEY=<api-key>  # For verification
 ```
 
-Or use Hardhat's secret store for sensitive data.
-
-2. Deploy:
+3. Deploy. The address of each account is printed before you confirm:
 
 ```bash skip
 pnpm contracts:deploy <network>
@@ -135,6 +152,8 @@ Or execute in a forked environment:
 ```bash skip
 pnpm contracts:fork:execute <network> scripts/setMessage.ts "Hello world"
 ```
+
+A fork runs as the accounts of the network it forks, so it needs their mnemonic too, but [signs nothing with it](https://rocketh.dev/documentation/fork-runs/). To run it without the mnemonic, as the test accounts, add `whenForked: { localAccounts: null }` to the network's entry.
 
 ### Verify Contracts
 
@@ -172,7 +191,7 @@ You need [anvil](https://getfoundry.sh/) and `ETH_NODE_URI_sepolia` in `contract
    pnpm contracts:fork:rehearse sepolia
    ```
 
-   The run reads `deployments/sepolia`, writes nothing back, deploys the new implementation from anvil's first account, and executes the upgrade as the Safe. Every transaction it sent is written, in order, to `contracts/fork-batch.json`. The ones marked `"signability": "impersonated"` are what the Safe has to execute for real.
+   The run reads `deployments/sepolia`, writes nothing back, deploys the new implementation as the deployer, and executes the upgrade as the Safe. It needs the project's mnemonic (`MNEMONIC_sepolia`) to know the deployer's address, and signs nothing with it: the fork node sends for both. Every transaction it sent is written, in order, to `contracts/fork-batch.json`. The ones marked `"signability": "impersonated"` are what the Safe has to execute for real.
 
    The Safe holds no ETH, and on a fork it is the Safe that sends (and so pays for) its calls. `whenForked: {fundImpersonatedAccounts: true}` in `contracts/rocketh/config.ts` has rocketh lend it the ETH for each transaction and take it back once mined, so its balance ends where it would have been. You can rehearse again on the same anvil node: the upgrade is then already done on the fork, so restart anvil to rehearse it from scratch.
 
@@ -211,7 +230,7 @@ Configure accounts in [`contracts/rocketh/config.ts`](contracts/rocketh/config.t
 ```typescript skip
 export const config = {
   accounts: {
-    deployer: { default: 0 }, // First account from mnemonic
+    deployer: { default: 0 }, // The network's first account
     admin: { default: 1 }, // Second account
   },
   // ...
@@ -221,6 +240,8 @@ export const config = {
 ### Network Configuration
 
 Networks are configured in [`contracts/hardhat.config.ts`](contracts/hardhat.config.ts) using helper functions (see [Networks and accounts from the environment](https://rocketh.dev/hardhat-deploy/networks/)):
+
+The accounts of the networks you deploy to are declared in `contracts/rocketh/config.ts`, see [Deploy to Networks](#deploy-to-networks).
 
 - `addNetworksFromEnv()`: Auto-configure networks from `ETH_NODE_URI_*` environment variables
 - `addNetworksFromKnownList()`: Add configurations for well-known networks
@@ -391,7 +412,7 @@ To see exactly what a consumer installs, `pnpm contracts:pack` builds the packag
 
 The compiled `rocketh` folder and deploy scripts import rocketh at runtime, so `contracts/package.json` declares what they need for the projects that install the package:
 
-- the rocketh extensions (`@rocketh/deploy`, `@rocketh/proxy`, `@rocketh/read-execute`, `@rocketh/signer`, `@rocketh/unknown-signer`, `@rocketh/viem`) are `dependencies`: they are this package's choice, and its deploy scripts run with them;
+- the rocketh extensions (`@rocketh/deploy`, `@rocketh/proxy`, `@rocketh/read-execute`, `@rocketh/unknown-signer`, `@rocketh/viem`) are `dependencies`: they are this package's choice, and its deploy scripts run with them;
 - `rocketh` and `viem` are `peerDependencies` (and `devDependencies`, for working on the package): the deploy scripts run against the environment the consumer's rocketh creates, so they use the consumer's copy, and a consumer on an incompatible rocketh gets an `unmet peer` warning at install instead of a second rocketh.
 
 Anything else stays a `devDependency`. When you add an extension in `contracts/rocketh/config.ts`, add it to `dependencies`.
@@ -402,7 +423,7 @@ Anything else stays a `devDependency`. When you add an extension in `contracts/r
 | ------------------------ | --------------------------------------------- |
 | `ETH_NODE_URI_<network>` | RPC endpoint for the network                  |
 | `MNEMONIC_<network>`     | Mnemonic for account derivation               |
-| `MNEMONIC`               | Fallback mnemonic if network-specific not set |
+| `MNEMONIC`               | Fallback mnemonic if network-specific not set, for a network with no `localAccounts` in `rocketh/config.ts` |
 | `ETHERSCAN_API_KEY`      | API key for contract verification             |
 
 Set `SECRET` as the value to use Hardhat's secret store:
