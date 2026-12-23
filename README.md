@@ -23,7 +23,7 @@ A template for developing EVM smart contracts with [Foundry](https://getfoundry.
 With [Node.js](https://nodejs.org/) (v22+), [pnpm](https://pnpm.io/) and [Foundry](https://getfoundry.sh) installed:
 
 ```bash skip
-pnpm i                                     # installs, compiles with forge, generates the typed artifacts
+pnpm i                                     # installs, compiles with forge, generates what the tests read
 pnpm test                                  # forge tests and TypeScript tests
 pnpm contracts:node:local                  # anvil, in a separate terminal
 pnpm contracts:deploy localhost --skip-prompts
@@ -94,13 +94,13 @@ We also recommend installing [Zellij](https://zellij.dev/) for an optimal develo
 
 Contracts are compiled and tested by forge; deploy scripts are TypeScript, run by rocketh. `@rocketh/forge` (its `rocketh-forge` command) is the bridge, in both directions:
 
-1. `forge build --skip test --skip script` compiles `src/` into `out/`. Tests and scripts are skipped because they import `generated/solidity/`, which does not exist yet on a fresh clone.
+1. `forge build --skip test --skip script` compiles `src/` into `out/`. Tests and scripts are skipped because they import `generated/solidity/`, which step 4 makes.
 2. `rocketh-forge artifacts` turns `out/` into typed artifacts, `generated/artifacts/` and `generated/abis/`: the same modules hardhat-deploy generates for a Hardhat project, so `deploy/` and `rocketh/` import `artifacts.GreetingsRegistry` as before. `pnpm compile` is these two steps. The TypeScript mode is set once, in `contracts/package.json` under `"rocketh-forge"` (`{"artifacts": {"mode": "typescript"}}`), so every `rocketh-forge` invocation, including the one a stale fixture suggests, uses it.
 3. `rocketh -e <environment>` runs `deploy/` against the environment's node (`anvil` for `localhost`), and records the deployments in `deployments/<environment>/`. `pnpm contracts:deploy <environment>` from the root, `pnpm run deploy <environment>` inside `contracts/` (there, `pnpm deploy` is pnpm's own command, not the script).
 4. `rocketh-forge solidity` runs `deploy/` on a fresh anvil (chain 31337, started and stopped for the run), takes its state as the **fixture**, and writes `generated/solidity/Deployments.g.sol`: a `Deployer` with one typed accessor per deployment, so a forge test or script reads `getDeployer().GreetingsRegistry()`. `pnpm fixture` runs it; it prints only warnings and the deploy scripts' own `console.log` (`pnpm fixture --verbose` shows the deployment's progress).
 5. `forge test` runs the tests. A test that calls `getDeployer()` starts from the fixture, which is what your deploy scripts deploy; `ROCKETH_ENVIRONMENT=<environment> forge test --fork-url <its node>` runs the same tests against a deployment rocketh recorded.
 
-Run steps 1, 2 and 4 again when a contract or a deploy script changes. A test reading a fixture older than the contracts fails in `setUp()` with the command to run.
+`pnpm i` runs steps 1, 2 and 4, so `forge test` works right after it on a fresh clone. Run them again (`pnpm compile && pnpm fixture`) when a contract or a deploy script changes. A test reading a fixture older than the contracts fails in `setUp()` with the command to run.
 
 ## Usage
 
