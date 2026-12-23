@@ -56,7 +56,7 @@
 		}
 	},
 	"scripts": {
-		"prepare": "set-defaults .vscode && pnpm compile",
+		"prepare": "set-defaults .vscode && pnpm compile && pnpm fixture",
 		"---------------------- INTERNAL ----------------------": "",
 		":deploy:dev+export": "expand-vars rocketh -e $MODE --skip-prompts && expand-vars rocketh-export -e $MODE",
 		"---------------------- DEV ---------------------- ": "",
