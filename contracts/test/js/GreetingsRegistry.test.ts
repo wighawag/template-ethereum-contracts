@@ -4,7 +4,7 @@ import {network} from 'hardhat';
 import {setupFixtures} from './utils/index.js';
 import {encodeErrorResult} from 'viem';
 
-const {provider, networkHelpers} = await network.connect();
+const {provider, networkHelpers} = await network.create();
 const {deployAll} = setupFixtures(provider);
 
 describe('GreetingsRegistry', function () {
