@@ -7,25 +7,17 @@ import type {
 	UserConfig,
 } from 'rocketh/types';
 
-// this one provide a protocol supporting private key as account
-import {privateKey} from '@rocketh/signer';
+// a secret by its name: looked up when a run needs it, never written here
+import {configVariable} from 'rocketh';
 
 // we define our config and export it as "config"
 export const config = {
 	accounts: {
 		deployer: {
-			// the node's first account: anvil holds its key
 			default: 0,
-			// on a real network rocketh signs with a key read from the environment
-			//  (`.env.sepolia.local`, loaded by ldenv for `pnpm run deploy sepolia`)
-			sepolia: `privateKey:${process.env.DEPLOYER_PRIVATE_KEY}`,
 		},
 		admin: {
 			default: 1,
-			// the node holds no keys on a real network: the deployer owns the proxy there.
-			//  Set an address instead (a Safe, a multisig) and a step it has to sign goes
-			//  through the unknown-signer flow.
-			sepolia: 'deployer',
 		},
 	},
 	environments: {
@@ -35,6 +27,15 @@ export const config = {
 		},
 		sepolia: {
 			chain: 11155111,
+			overrides: {
+				// The accounts rocketh signs with on this network: `deployer` is the first
+				//  account of this mnemonic, `admin` the second. MNEMONIC_sepolia is an environment
+				//  variable (`.env.local`) or a secret of the encrypted keystore Hardhat uses too
+				//  (`pnpm rocketh keystore set MNEMONIC_sepolia`, no Hardhat needed). Copy this
+				//  entry for each network you deploy to.
+				//  (https://rocketh.dev/documentation/named-accounts/#named-accounts-on-a-real-network)
+				localAccounts: {mnemonic: configVariable('MNEMONIC_sepolia')},
+			},
 		},
 	},
 	chains: {
@@ -44,9 +45,6 @@ export const config = {
 		},
 	},
 	data: {},
-	signerProtocols: {
-		privateKey,
-	},
 } as const satisfies UserConfig;
 
 // then we import each extensions we are interested in using in our deploy script or elsewhere
