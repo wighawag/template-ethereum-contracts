@@ -7,8 +7,8 @@ import type {
 	UserConfig,
 } from 'rocketh/types';
 
-// this one provide a protocol supporting private key as account
-import {privateKey} from '@rocketh/signer';
+// a secret by its name: looked up when a run needs it, never written here
+import {configVariable} from 'rocketh';
 
 // we define our config and export it as "config"
 export const config = {
@@ -27,11 +27,19 @@ export const config = {
 				autoMine: true,
 			},
 		},
+		sepolia: {
+			chain: 11155111,
+			overrides: {
+				// The accounts rocketh signs with on this network: `deployer` is the first
+				//  account of this mnemonic, `admin` the second. MNEMONIC_sepolia is an environment
+				//  variable (`.env.local`) or a secret of Hardhat's encrypted keystore. Copy this
+				//  entry for each network you deploy to.
+				//  (https://rocketh.dev/documentation/named-accounts/#named-accounts-on-a-real-network)
+				localAccounts: {mnemonic: configVariable('MNEMONIC_sepolia')},
+			},
+		},
 	},
 	data: {},
-	signerProtocols: {
-		privateKey,
-	},
 } as const satisfies UserConfig;
 
 // then we import each extensions we are interested in using in our deploy script or elsewhere
