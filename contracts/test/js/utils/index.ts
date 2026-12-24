@@ -1,10 +1,13 @@
-import {anvilFixtureChain, type FixtureChain} from '@rocketh/forge';
+import {
+	createInProcessChain,
+	type InProcessChain,
+} from '@rocketh/node/in-process-chain';
 import {Abi_GreetingsRegistry} from '../../../generated/abis/GreetingsRegistry.js';
 import {loadAndExecuteDeploymentsFromFiles} from '../../../rocketh/environment.js';
 
 type Deployed = Awaited<ReturnType<typeof deployAll>>;
 
-async function deployAll(chain: FixtureChain) {
+async function deployAll(chain: InProcessChain) {
 	const env = await loadAndExecuteDeploymentsFromFiles({
 		provider: chain.provider,
 		// a throwaway chain: nothing to save, nobody to ask
@@ -26,12 +29,12 @@ async function deployAll(chain: FixtureChain) {
 }
 
 /**
- * The deploy scripts run once on a fresh anvil (started on a free port, stopped by `close`), and
+ * The deploy scripts run once on a chain inside this process (no anvil, no port), and
  *  `loadFixture` gives every test that state back: the first call deploys and snapshots, the next
  *  ones revert to the snapshot (what hardhat-network-helpers' `loadFixture` did under Hardhat).
  */
 export async function setupFixtures() {
-	const chain = await anvilFixtureChain()({chainId: 31337});
+	const chain = await createInProcessChain();
 	let deployed: Deployed | undefined;
 	let snapshot: string | undefined;
 	// evm_snapshot and evm_revert are not in the provider's typed methods
