@@ -37,29 +37,35 @@ importers:
         version: 0.20.10(typescript@6.0.3)(viem@2.58.8(typescript@6.0.3)(zod@4.6.7))(zod@4.6.7)
     devDependencies:
       '@rocketh/doc':
-        specifier: ^0.19.39
-        version: 0.19.39(@rocketh/node@0.27.0(rocketh@0.30.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7)
+        specifier: ^0.19.40
+        version: 0.19.40(@rocketh/node@0.28.0(@webevm/devnode@0.2.0(webevm@0.13.0))(evm2-wasm@0.1.0)(rocketh@0.31.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(webevm@0.13.0)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7)
       '@rocketh/export':
-        specifier: ^0.24.1
-        version: 0.24.1(@rocketh/node@0.27.0(rocketh@0.30.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7))(rocketh@0.30.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7)
+        specifier: ^0.24.2
+        version: 0.24.2(@rocketh/node@0.28.0(@webevm/devnode@0.2.0(webevm@0.13.0))(evm2-wasm@0.1.0)(rocketh@0.31.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(webevm@0.13.0)(zod@4.6.7))(rocketh@0.31.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7)
       '@rocketh/forge':
-        specifier: ^0.1.4
-        version: 0.1.4(@rocketh/node@0.27.0(rocketh@0.30.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7))(rocketh@0.30.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7)
+        specifier: ^0.1.5
+        version: 0.1.5(@rocketh/node@0.28.0(@webevm/devnode@0.2.0(webevm@0.13.0))(evm2-wasm@0.1.0)(rocketh@0.31.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(webevm@0.13.0)(zod@4.6.7))(rocketh@0.31.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7)
       '@rocketh/node':
-        specifier: ^0.27.0
-        version: 0.27.0(rocketh@0.30.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7)
+        specifier: ^0.28.0
+        version: 0.28.0(@webevm/devnode@0.2.0(webevm@0.13.0))(evm2-wasm@0.1.0)(rocketh@0.31.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(webevm@0.13.0)(zod@4.6.7)
       '@rocketh/verifier':
-        specifier: ^0.20.4
-        version: 0.20.4(@rocketh/node@0.27.0(rocketh@0.30.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7)
+        specifier: ^0.20.5
+        version: 0.20.5(@rocketh/node@0.28.0(@webevm/devnode@0.2.0(webevm@0.13.0))(evm2-wasm@0.1.0)(rocketh@0.31.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(webevm@0.13.0)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7)
       '@types/node':
         specifier: ^26.6.6
         version: 26.6.11
+      '@webevm/devnode':
+        specifier: ^0.2.0
+        version: 0.2.0(webevm@0.13.0)
       as-soon:
         specifier: ^0.1.6
         version: 0.1.6
       earl:
         specifier: ^2.0.0
         version: 2.0.0
+      evm2-wasm:
+        specifier: ^0.1.0
+        version: 0.1.0
       expand-vars:
         specifier: ^0.1.0
         version: 0.1.0
@@ -79,8 +85,8 @@ importers:
         specifier: ^0.0.8
         version: 0.0.8(@libsql/core@0.17.4)(hono@4.13.14)(typescript@6.0.3)(zod@4.6.7)
       rocketh:
-        specifier: ^0.30.0
-        version: 0.30.0(typescript@6.0.3)(zod@4.6.7)
+        specifier: ^0.31.0
+        version: 0.31.0(typescript@6.0.3)(zod@4.6.7)
       set-defaults:
         specifier: ^0.0.5
         version: 0.0.5
@@ -99,6 +105,9 @@ importers:
       wait-on:
         specifier: ^9.5.1
         version: 9.5.1
+      webevm:
+        specifier: ^0.13.0
+        version: 0.13.0
       zellij-launcher:
         specifier: ^0.0.1
         version: 0.0.1
@@ -168,6 +177,9 @@ packages:
 
   '@eip-1193/jsonrpc-provider@0.6.0':
     resolution: {integrity: sha512-9+0lRur/WqeV1Gbx9cqnZB6oaL/Io9jkBxDc1YymT9cKdlOeOVGlvjMEtaGlMiSPE25OnX3a7OEX2BDBFJeqyQ==}
+
+  '@eip-1193/over-port@0.2.1':
+    resolution: {integrity: sha512-jU9KaHQDLgISkkqsq6LLjxKMFNVvuUiJQDrLb3SHCDfT458b0UEJSRu6mf8USIHJpvXyYqJo3z64gsrKqZ91eg==}
 
   '@esbuild/aix-ppc64@0.28.2':
     resolution: {integrity: sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==}
@@ -325,6 +337,47 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@ethereumjs/binarytree@10.2.0':
+    resolution: {integrity: sha512-yX/0OCTQ8psclrkCia/BOd0bznMoPH2FJRjtfqNmNYX4JQCb+qOM8EbJHBQfSXqjSKOU+xd8QUlWgO8+xXP6Gw==}
+    engines: {node: '>=22'}
+
+  '@ethereumjs/block@10.2.0':
+    resolution: {integrity: sha512-I8lgoRVSNvBTxM5JPbkkicVb8TCMxrAyrs6Hl9cHnZ+4nLG3Wq/x2V7bYBjVmpR4HT7yDtXfKhwwZ6uxcNaK1w==}
+    engines: {node: '>=22'}
+
+  '@ethereumjs/common@10.2.0':
+    resolution: {integrity: sha512-VXFAQdQem25sQbaIMpfFPqay8FRYQJoRnekpKIsSrN3mLDtTAt7L+PRttmNmxffwwp8QO8OOLeJfCw2VHuJ2jw==}
+    engines: {node: '>=22'}
+
+  '@ethereumjs/evm@10.2.0':
+    resolution: {integrity: sha512-PM8zOMXmDchScObPil9cOs0rUqkdakxVr2WmoC8zmXMh1qd534koL9KSCvFL6E7NPiwHaAtHn236z8ohcuGgQg==}
+    engines: {node: '>=22'}
+
+  '@ethereumjs/mpt@10.2.0':
+    resolution: {integrity: sha512-0kyS4PxlufT6QP/Ikp4S5gwo3ajR1JCfJj8gV8m2CnH5JuZuVj6nNxQrqBlJ7IUYbhQf6yUBf10PIVA+CjQhzQ==}
+    engines: {node: '>=22'}
+
+  '@ethereumjs/rlp@10.2.0':
+    resolution: {integrity: sha512-32OQHyAxYg3/MepqppKycSoSZfbtwYtjTQk5yF2XCuEioD6IdvjBxvvpcXZFhYdNLc2wCfzOPtNqJogf0xA5KQ==}
+    engines: {node: '>=22'}
+    hasBin: true
+
+  '@ethereumjs/statemanager@10.2.0':
+    resolution: {integrity: sha512-QSkHICsJtx4QmfsE6L0hpioJjhMA/xKIwNhKBkzcG5BHxig0VLuhxEfzWRBxnvbW1ThzwC8JhBPhZZ4rakJWyQ==}
+    engines: {node: '>=22'}
+
+  '@ethereumjs/tx@10.2.0':
+    resolution: {integrity: sha512-FKlrPYOdf0gnJRj+z3mQEV86a1ctopDNfJTH1952N2ZqTUHJ7erOaYP/acKGmSxvCHlW7M/xqIt/fRcOF7JLjQ==}
+    engines: {node: '>=22'}
+
+  '@ethereumjs/util@10.2.0':
+    resolution: {integrity: sha512-o/WcmOirz3zKZhfKjt5t0iQ2GbvxTLF5AlHgXowaxzC34myMvX9fvTVjGD5hR/L2nWWKSqc+cREmk3ko1/EZVA==}
+    engines: {node: '>=22'}
+
+  '@ethereumjs/vm@10.2.0':
+    resolution: {integrity: sha512-8alM2HW8ZYzY5X1cHiguoxg/W83OXXAgmoeg87SzmYTj3ISIiCJZCVu4ZZ4VNv6eD+HPr/YKM2xlxoEA2pwClg==}
+    engines: {node: '>=22'}
+
   '@hapi/address@5.1.1':
     resolution: {integrity: sha512-A+po2d/dVoY7cYajycYI43ZbYMXukuopIsqCjh5QzsBCipDtdofHntljDlpccMjIfTy6UOkg+5KPriwYch2bXA==}
     engines: {node: '>=14.0.0'}
@@ -350,6 +403,9 @@ packages:
     engines: {node: '>=20'}
     peerDependencies:
       hono: ^4 || ^5.0.0-0
+
+  '@js-sdsl/ordered-map@4.4.2':
+    resolution: {integrity: sha512-iUKgm52T8HOE/makSxjqoWhe95ZJA1/G1sYsGev2JDKUSS14KAgg1LHb+Ba+IPow0xflbnSkOsZcO08C7w1gYw==}
 
   '@ldenv/darwin-arm64@0.10.1':
     resolution: {integrity: sha512-MjJ2CuA2SzNosmbWl/lRDTY93H0MeTLyk5BCeEK6ZhQjHdoCH6l6x81GUQxMWUf352DwC+wvO0RdK5V6t3h4eA==}
@@ -469,9 +525,25 @@ packages:
     resolution: {integrity: sha512-k11yZxZg+t+gWvBbIswW0yoJlu8cHOC7dhunwOzoWH/mXGBiYyR4YY6hAEK/3EUs4UpB8la1RfdRpeGsFHkWsA==}
     engines: {node: ^14.21.3 || >=16}
 
+  '@noble/curves@2.5.0':
+    resolution: {integrity: sha512-5PmvPl+TYtKIANX9oGbLxmwjRI2LDwO4jtu5KdHZxm+jVKpRcs8BGlBj3kZjIPkYnVMyEzEzdSXHtsuhcMuidQ==}
+    engines: {node: '>= 20.19.0'}
+
+  '@noble/curves@2.5.2':
+    resolution: {integrity: sha512-3bU/EFdhd0MOqZOtnbY3LleUMT4ZFoGJxSWo8vZkmDnsxcQ3iUPHJ0F9PV6nQHo3RAaAG9VGy/OJYQUCk93meQ==}
+    engines: {node: '>= 20.19.0'}
+
   '@noble/hashes@1.8.0':
     resolution: {integrity: sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A==}
     engines: {node: ^14.21.3 || >=16}
+
+  '@noble/hashes@2.5.0':
+    resolution: {integrity: sha512-SJV8dKyHXdSX3YveupF9LGoP5fzCZVsB0uC9m30zc0b3/K6yElQq4VKAaCnw06yr2/sznoE7FrBBFRVtiUi7nA==}
+    engines: {node: '>= 20.19.0'}
+
+  '@noble/hashes@2.5.1':
+    resolution: {integrity: sha512-mhnBGOEFngMqupzVZ3fN0kiDrb5SMM9mXnG3FE4FlUSR+wRlaUr1P5GGvTc7aaiZfW5ZtDwPMILuy7IyNpIE4g==}
+    engines: {node: '>= 20.19.0'}
 
   '@nodelib/fs.scandir@2.1.5':
     resolution: {integrity: sha512-vq24Bq3ym5HEQm2NKCr3yXDwjc7vTsEThRDnkp2DK9p1uqLR+DHurm/NOTo0KG7HYHU7eppKZj3MyqYuMBf62g==}
@@ -573,32 +645,42 @@ packages:
   '@rocketh/deploy@0.22.10':
     resolution: {integrity: sha512-/zsc4ATqNuWl8zzK6/2WYrcokS0f6FPs0Q/3ohO8KaqEIOOBvHKVj1cjFzUBsniGo3qJg7Wd+un3dy9SGM+New==}
 
-  '@rocketh/doc@0.19.39':
-    resolution: {integrity: sha512-DsaE3Os0rnCTKsEdBbzMr5cX0Q7F2XpEnTwP/JXNyjlHwsm5Mdas6R/7TO+Tu2Sek9rLe87nKOUoV4RXhHu2sQ==}
+  '@rocketh/doc@0.19.40':
+    resolution: {integrity: sha512-N9hBCPYSjUwIzsg4AIyYEJUVsEdkM1XI2/2Zv1dzVTgLX3bFNw0UnfRGNDZXMTff18Q3/+ZGuJfq6Zi8ZYwaAA==}
     hasBin: true
     peerDependencies:
-      '@rocketh/node': ^0.27.0
+      '@rocketh/node': ^0.28.0
 
-  '@rocketh/export@0.24.1':
-    resolution: {integrity: sha512-sBLGg3MOrm1OUEOVeax2LwWIFUQHtTD/SxjrRjIGpNr2DyWgx5nj7DahJh8GMvZBhP/BsdmDqjzVvp7TLl/wow==}
+  '@rocketh/export@0.24.2':
+    resolution: {integrity: sha512-kjGrmqUdVFKkBB6yP8cC7AnjVbyvHsVUcB4ORvdBuLzpixmO05XWy1UNPClYeEMlG6/W+z/j4K3hMN5rA2HUSQ==}
     hasBin: true
     peerDependencies:
-      '@rocketh/node': ^0.27.0
-      rocketh: ^0.30.0
+      '@rocketh/node': ^0.28.0
+      rocketh: ^0.31.0
 
-  '@rocketh/forge@0.1.4':
-    resolution: {integrity: sha512-H++ZX/9CyTN5IHRcm/4XzTF+OOJrCaApS7fgK3wM4x1gJ8Pk0VziEBzkAU7Qsep80ob/7MwWUMFhF9yqHVq8VQ==}
+  '@rocketh/forge@0.1.5':
+    resolution: {integrity: sha512-KB67D6vbcnDJlm7EJWsmZdBTXpHeduxG0wOH3b7JVXWjC+qLMVogOImNRH8R+jhOTe8xqHoLCrn0l7+bIJ2dbg==}
     engines: {node: '>=22.0.0'}
     hasBin: true
     peerDependencies:
-      '@rocketh/node': ^0.27.0
-      rocketh: ^0.30.0
+      '@rocketh/node': ^0.28.0
+      rocketh: ^0.31.0
 
-  '@rocketh/node@0.27.0':
-    resolution: {integrity: sha512-RAuESD0cdAPKaEFRK5V1D03aLBJjDUVFIj0IkXdBI1VwJtRtSIkbCC4CJyYsFUnL5oB0e6t83WO/Gq2lvLMMiA==}
+  '@rocketh/node@0.28.0':
+    resolution: {integrity: sha512-h3sIxoeZK56wpb92alq6ka7NxG+LMqZrpTpBfVlCloFjbral/02ISLHk9j2lW5GOGPqVClnuhaWoe4gui/tlfw==}
     hasBin: true
     peerDependencies:
-      rocketh: ^0.30.0
+      '@webevm/devnode': '>=0.2.0'
+      evm2-wasm: '>=0.1.0'
+      rocketh: ^0.31.0
+      webevm: '>=0.13.0'
+    peerDependenciesMeta:
+      '@webevm/devnode':
+        optional: true
+      evm2-wasm:
+        optional: true
+      webevm:
+        optional: true
 
   '@rocketh/proxy@0.22.5':
     resolution: {integrity: sha512-2qZinye1E2X5l551y0/VFkzjeK3+8lXm7eLJkefQWygqs7dEoHXAIPVBLMh8cfRzzqSLeJCmu+duug8SyKfHZQ==}
@@ -609,11 +691,11 @@ packages:
   '@rocketh/unknown-signer@0.20.8':
     resolution: {integrity: sha512-doHOooBBVNhl2ndCBkEdRsZiKssjry+79KVXEgMLGFDysu13+LxklFfUChwXM7svxbhoMuKnonuV2fXyjNUAvw==}
 
-  '@rocketh/verifier@0.20.4':
-    resolution: {integrity: sha512-GvSKkhJNNOny21CYE6Fpb7SYLuFGTGgrLLshFk1Cp/e/0NxpqwgNrl8y75B9zck6MWyfs5jf2NtQqxzltaThyQ==}
+  '@rocketh/verifier@0.20.5':
+    resolution: {integrity: sha512-Jx/EOq32MAElKIwW29ZqHMg+MoWFa8+R8pTlsWJ1pojyZv+PboMuuG7TNfZVjxkCk5Xzo3jD0RqrEKZ+db2eXg==}
     hasBin: true
     peerDependencies:
-      '@rocketh/node': ^0.27.0
+      '@rocketh/node': ^0.28.0
 
   '@rocketh/viem@0.20.10':
     resolution: {integrity: sha512-BGOU11UFBs0BtO67+qmRttfqtnI6EVjyrU71o6Qsme6Q3T7H063E8up4BjVBQqohxgffwT3DG7GcBevKR309Tg==}
@@ -623,11 +705,20 @@ packages:
   '@scure/base@1.2.6':
     resolution: {integrity: sha512-g/nm5FgUa//MCj1gV09zTJTaM6KBAHqLN907YVQqf7zC49+DcO4B1so4ZX07Ef10Twr6nuqYEH9GEggFXA4Fmg==}
 
+  '@scure/base@2.5.1':
+    resolution: {integrity: sha512-pi38Cjk4fPUzffos11L3gf7w5WQMcY1PUG96T7FNb7OOdUxpvJaKg/SCSU/O8xaDqoJdcfDj1w3bz75wYW6fqQ==}
+
   '@scure/bip32@1.7.0':
     resolution: {integrity: sha512-E4FFX/N3f4B80AKWp5dP6ow+flD1LQZo/w8UnLGYZO674jS6YnYeepycOOksv+vLPSpgN35wgKgy+ybfTb2SMw==}
 
+  '@scure/bip32@2.5.0':
+    resolution: {integrity: sha512-ZdQ3fO9XtSEu1iyJLMAmR3r0Io7UYqIXrOod+SJnlYqtTaWNXqcuVOFanSIGXQ5C6a8ZjkunHWu8be5X7eAElg==}
+
   '@scure/bip39@1.6.0':
     resolution: {integrity: sha512-+lF0BbLiJNwVlev4eKelw1WWLaiKXw7sSl8T6FvBlWkdX+94aGJ4o8XjUdlyhTCjd8c+B3KT3JfS8P0bLRNU6A==}
+
+  '@scure/bip39@2.5.0':
+    resolution: {integrity: sha512-xkr8ksnPEvrofXL/xO/hPejbGKQgWY7+trEyCOdV7ZcY+mZFbTHCgZEcEaRg73gU8UXXl1NxAlNRKwalsksLnA==}
 
   '@solidity-parser/parser@0.20.2':
     resolution: {integrity: sha512-rbu0bzwNvMcwAjH86hiEAcOeRI2EeK8zCkHDrFykh/Al8mvJeFmjy3UrE7GYQjNwOgbGUUtCn5/k8CB8zIu7QA==}
@@ -652,6 +743,15 @@ packages:
 
   '@types/ws@8.18.2':
     resolution: {integrity: sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==}
+
+  '@webevm/devnode@0.2.0':
+    resolution: {integrity: sha512-xz6PitlKJAisGBui4r4egBkM4blNGEj6C0wie1q26klIJoAN0nK7Fj2q4TMN9igF4PVUQUvUw/ghS/8n9EhABQ==}
+    peerDependencies:
+      comlink: ^4.4.2
+      webevm: '>=0.10.0'
+    peerDependenciesMeta:
+      comlink:
+        optional: true
 
   abitype@1.2.3:
     resolution: {integrity: sha512-Ofer5QUnuUdTFsBRwARMoWKOH1ND5ehwYhJ3OJ/BQO+StkwQjHw0XyVh4vDttzHB7QOFhPHa/o413PJ82gU/Tg==}
@@ -793,6 +893,15 @@ packages:
 
   eventemitter3@5.0.1:
     resolution: {integrity: sha512-GWkBvjiSZK87ELrYOSESUYeVIc9mvLLf/nXalMOS5dYrgZq9o5OVkbZAVM06CVxYsCwH9BDZFPlQTlPA1j4ahA==}
+
+  eventemitter3@5.0.4:
+    resolution: {integrity: sha512-mlsTRyGaPBjPedk6Bvw+aqbsXDtoAyAzm5MO7JgU+yVRyMQ5O8bD4Kcci7BS85f93veegeCPkL8R4GLClnjLFw==}
+
+  evm-wasm-loader@0.1.0:
+    resolution: {integrity: sha512-Am0E4370W8KJ2/wVAAXrsEySBqo9y9IR2C6SBJuIAqlYz4eqK+DxdwgrH5+SAv3oqTduzeDTCeKaK/FCVoOMbg==}
+
+  evm2-wasm@0.1.0:
+    resolution: {integrity: sha512-TygZaswD70W65gbhrsSMx3DG/358TgDB4XFLrhFfQIpJfMkbzzzWv7A3ZCTP82KX/UIlyba+X4hwL/qdbi+/0g==}
 
   expand-vars@0.1.0:
     resolution: {integrity: sha512-bAtah13rDo+QT79NMuWzKveZxxoUBXhupK5pIQIq5MMm86Ea/rXWVAwD2sCCpox7Xj5LxnF+NXBI9c5jf7WTTw==}
@@ -942,6 +1051,10 @@ packages:
   lodash@4.18.1:
     resolution: {integrity: sha512-dMInicTPVE8d1e5otfwmmjlxkZoUpiVLwyeTdUsi/Caj/gfzzblBcCE5sRHV/AsjuCmxWrte2TNGSYuCeCq+0Q==}
 
+  lru-cache@11.0.2:
+    resolution: {integrity: sha512-123qHRfJBmo2jXDbo/a5YOQrJoHF/GNQTLzQ5+IdK5pWpceK17yRc6ozlWd25FxvGKQbIUs91fDFkXmDHTKcyA==}
+    engines: {node: 20 || >=22}
+
   math-intrinsics@1.1.0:
     resolution: {integrity: sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==}
     engines: {node: '>= 0.4'}
@@ -1059,8 +1172,11 @@ packages:
     resolution: {integrity: sha512-g6QUff04oZpHs0eG5p83rFLhHeV00ug/Yf9nZM6fLeUrPguBTkTQOdpAWWspMh55TZfVQDPaN3NQJfbVRAxdIw==}
     engines: {iojs: '>=1.0.0', node: '>=0.10.0'}
 
-  rocketh@0.30.0:
-    resolution: {integrity: sha512-J6d4YNQ6S/Lkv5HDRVgYOKfdupoEjtYezDxDuBvHSQ6YY8WCx0Y20OM6bxoMOu9nt2EEQaWzOPPQJ3DV5kBMvg==}
+  revm-wasm@0.7.0:
+    resolution: {integrity: sha512-WJ6vcMpJG8H/Mv2xzPYj8KI43GevmWXnqQ2aoFUJzgeFrZseFeR7byEK3VMd3whiC06kHoPMoKW5GX3V0afCIQ==}
+
+  rocketh@0.31.0:
+    resolution: {integrity: sha512-TrYL4KNpv+vkWiRUwlI6rP3zph963QIu1coFNATXhrakYhCZUl0wnsiFMxdpqM8IcUSXCwiBrdB8yy9JIbCLFg==}
     engines: {node: '>=22.0.0'}
 
   run-parallel@1.2.0:
@@ -1144,6 +1260,14 @@ packages:
     resolution: {integrity: sha512-bOtj1wRY6u+GPnNskZLcgZNHOaL5NC4+5hRCbEpVoVX6MbMrCLCqIBM2bjsAfrgst3ZC0siIo7vLb4LuYFfIow==}
     engines: {node: '>=20.0.0'}
     hasBin: true
+
+  webevm@0.13.0:
+    resolution: {integrity: sha512-6neW1OtJE5e5UrnIQqk97ZY/dYCmdvsvoG2MN5DSv/gWRc1Y04f3fkjgXM7TtXPuty/MtKEwiYAJb78UGNJu9A==}
+    peerDependencies:
+      comlink: ^4.4.2
+    peerDependenciesMeta:
+      comlink:
+        optional: true
 
   which@2.0.2:
     resolution: {integrity: sha512-BLI3Tl1TW3Pvl70l3yq3Y64i+awpwXqsGBYWkkqMtnbXgrMD+yj7rhW0kuEDxzJaYXGjEW5ogapKNMEKNMjibA==}
@@ -1238,6 +1362,10 @@ snapshots:
       named-logs: 0.3.2
       promise-throttle: 1.1.2
 
+  '@eip-1193/over-port@0.2.1':
+    dependencies:
+      eip-1193: 0.7.4
+
   '@esbuild/aix-ppc64@0.28.2':
     optional: true
 
@@ -1316,6 +1444,101 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
+  '@ethereumjs/binarytree@10.2.0':
+    dependencies:
+      '@ethereumjs/rlp': 10.2.0
+      '@ethereumjs/util': 10.2.0
+      '@noble/hashes': 2.5.1
+      debug: 4.4.3
+      lru-cache: 11.0.2
+    transitivePeerDependencies:
+      - supports-color
+
+  '@ethereumjs/block@10.2.0':
+    dependencies:
+      '@ethereumjs/common': 10.2.0
+      '@ethereumjs/mpt': 10.2.0
+      '@ethereumjs/rlp': 10.2.0
+      '@ethereumjs/tx': 10.2.0
+      '@ethereumjs/util': 10.2.0
+      '@noble/curves': 2.5.2
+      '@noble/hashes': 2.5.1
+    transitivePeerDependencies:
+      - supports-color
+
+  '@ethereumjs/common@10.2.0':
+    dependencies:
+      '@ethereumjs/util': 10.2.0
+      eventemitter3: 5.0.4
+
+  '@ethereumjs/evm@10.2.0':
+    dependencies:
+      '@ethereumjs/common': 10.2.0
+      '@ethereumjs/statemanager': 10.2.0
+      '@ethereumjs/util': 10.2.0
+      '@noble/curves': 2.5.2
+      '@noble/hashes': 2.5.1
+      debug: 4.4.3
+      eventemitter3: 5.0.4
+    transitivePeerDependencies:
+      - supports-color
+
+  '@ethereumjs/mpt@10.2.0':
+    dependencies:
+      '@ethereumjs/rlp': 10.2.0
+      '@ethereumjs/util': 10.2.0
+      '@noble/hashes': 2.5.1
+      debug: 4.4.3
+      lru-cache: 11.0.2
+    transitivePeerDependencies:
+      - supports-color
+
+  '@ethereumjs/rlp@10.2.0': {}
+
+  '@ethereumjs/statemanager@10.2.0':
+    dependencies:
+      '@ethereumjs/binarytree': 10.2.0
+      '@ethereumjs/common': 10.2.0
+      '@ethereumjs/mpt': 10.2.0
+      '@ethereumjs/rlp': 10.2.0
+      '@ethereumjs/util': 10.2.0
+      '@js-sdsl/ordered-map': 4.4.2
+      '@noble/hashes': 2.5.1
+      debug: 4.4.3
+      lru-cache: 11.0.2
+    transitivePeerDependencies:
+      - supports-color
+
+  '@ethereumjs/tx@10.2.0':
+    dependencies:
+      '@ethereumjs/common': 10.2.0
+      '@ethereumjs/rlp': 10.2.0
+      '@ethereumjs/util': 10.2.0
+      '@noble/curves': 2.5.2
+      '@noble/hashes': 2.5.1
+
+  '@ethereumjs/util@10.2.0':
+    dependencies:
+      '@ethereumjs/rlp': 10.2.0
+      '@noble/curves': 2.5.2
+      '@noble/hashes': 2.5.1
+
+  '@ethereumjs/vm@10.2.0':
+    dependencies:
+      '@ethereumjs/block': 10.2.0
+      '@ethereumjs/common': 10.2.0
+      '@ethereumjs/evm': 10.2.0
+      '@ethereumjs/mpt': 10.2.0
+      '@ethereumjs/rlp': 10.2.0
+      '@ethereumjs/statemanager': 10.2.0
+      '@ethereumjs/tx': 10.2.0
+      '@ethereumjs/util': 10.2.0
+      '@noble/hashes': 2.5.1
+      debug: 4.4.3
+      eventemitter3: 5.0.4
+    transitivePeerDependencies:
+      - supports-color
+
   '@hapi/address@5.1.1':
     dependencies:
       '@hapi/hoek': 11.0.7
@@ -1335,6 +1558,8 @@ snapshots:
   '@hono/node-server@2.1.5(hono@4.13.14)':
     dependencies:
       hono: 4.13.14
+
+  '@js-sdsl/ordered-map@4.4.2': {}
 
   '@ldenv/darwin-arm64@0.10.1':
     optional: true
@@ -1432,7 +1657,19 @@ snapshots:
     dependencies:
       '@noble/hashes': 1.8.0
 
+  '@noble/curves@2.5.0':
+    dependencies:
+      '@noble/hashes': 2.5.0
+
+  '@noble/curves@2.5.2':
+    dependencies:
+      '@noble/hashes': 2.5.1
+
   '@noble/hashes@1.8.0': {}
+
+  '@noble/hashes@2.5.0': {}
+
+  '@noble/hashes@2.5.1': {}
 
   '@nodelib/fs.scandir@2.1.5':
     dependencies:
@@ -1537,10 +1774,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@rocketh/doc@0.19.39(@rocketh/node@0.27.0(rocketh@0.30.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7)':
+  '@rocketh/doc@0.19.40(@rocketh/node@0.28.0(@webevm/devnode@0.2.0(webevm@0.13.0))(evm2-wasm@0.1.0)(rocketh@0.31.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(webevm@0.13.0)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7)':
     dependencies:
       '@rocketh/core': 0.31.0(typescript@6.0.3)(zod@4.6.7)
-      '@rocketh/node': 0.27.0(rocketh@0.30.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7)
+      '@rocketh/node': 0.28.0(@webevm/devnode@0.2.0(webevm@0.13.0))(evm2-wasm@0.1.0)(rocketh@0.31.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(webevm@0.13.0)(zod@4.6.7)
       '@types/fs-extra': 11.0.4
       abitype: 1.3.0(typescript@6.0.3)(zod@4.6.7)
       commander: 15.0.0
@@ -1554,11 +1791,11 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@rocketh/export@0.24.1(@rocketh/node@0.27.0(rocketh@0.30.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7))(rocketh@0.30.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7)':
+  '@rocketh/export@0.24.2(@rocketh/node@0.28.0(@webevm/devnode@0.2.0(webevm@0.13.0))(evm2-wasm@0.1.0)(rocketh@0.31.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(webevm@0.13.0)(zod@4.6.7))(rocketh@0.31.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7)':
     dependencies:
       '@eip-1193/jsonrpc-provider': 0.6.0
       '@rocketh/core': 0.31.0(typescript@6.0.3)(zod@4.6.7)
-      '@rocketh/node': 0.27.0(rocketh@0.30.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7)
+      '@rocketh/node': 0.28.0(@webevm/devnode@0.2.0(webevm@0.13.0))(evm2-wasm@0.1.0)(rocketh@0.31.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(webevm@0.13.0)(zod@4.6.7)
       '@types/fs-extra': 11.0.4
       abitype: 1.3.0(typescript@6.0.3)(zod@4.6.7)
       chalk: 6.0.0
@@ -1566,7 +1803,7 @@ snapshots:
       eip-1193: 0.7.4
       fs-extra: 11.4.1
       named-logs: 0.4.1
-      rocketh: 0.30.0(typescript@6.0.3)(zod@4.6.7)
+      rocketh: 0.31.0(typescript@6.0.3)(zod@4.6.7)
     transitivePeerDependencies:
       - bufferutil
       - mppx
@@ -1574,16 +1811,16 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@rocketh/forge@0.1.4(@rocketh/node@0.27.0(rocketh@0.30.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7))(rocketh@0.30.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7)':
+  '@rocketh/forge@0.1.5(@rocketh/node@0.28.0(@webevm/devnode@0.2.0(webevm@0.13.0))(evm2-wasm@0.1.0)(rocketh@0.31.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(webevm@0.13.0)(zod@4.6.7))(rocketh@0.31.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7)':
     dependencies:
       '@eip-1193/jsonrpc-provider': 0.6.0
       '@rocketh/core': 0.31.0(typescript@6.0.3)(zod@4.6.7)
-      '@rocketh/node': 0.27.0(rocketh@0.30.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7)
+      '@rocketh/node': 0.28.0(@webevm/devnode@0.2.0(webevm@0.13.0))(evm2-wasm@0.1.0)(rocketh@0.31.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(webevm@0.13.0)(zod@4.6.7)
       commander: 15.0.0
       ldenv: 0.10.1
       named-logs: 0.4.1
       named-logs-console: 0.5.1
-      rocketh: 0.30.0(typescript@6.0.3)(zod@4.6.7)
+      rocketh: 0.31.0(typescript@6.0.3)(zod@4.6.7)
       viem: 2.58.8(typescript@6.0.3)(zod@4.6.7)
     transitivePeerDependencies:
       - bufferutil
@@ -1592,7 +1829,7 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@rocketh/node@0.27.0(rocketh@0.30.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7)':
+  '@rocketh/node@0.28.0(@webevm/devnode@0.2.0(webevm@0.13.0))(evm2-wasm@0.1.0)(rocketh@0.31.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(webevm@0.13.0)(zod@4.6.7)':
     dependencies:
       '@noble/ciphers': 1.3.0
       '@rocketh/core': 0.31.0(typescript@6.0.3)(zod@4.6.7)
@@ -1604,9 +1841,13 @@ snapshots:
       named-logs: 0.4.1
       named-logs-console: 0.5.1
       prompts: 2.4.2
-      rocketh: 0.30.0(typescript@6.0.3)(zod@4.6.7)
+      rocketh: 0.31.0(typescript@6.0.3)(zod@4.6.7)
       tsx: 4.23.15
       viem: 2.58.8(typescript@6.0.3)(zod@4.6.7)
+    optionalDependencies:
+      '@webevm/devnode': 0.2.0(webevm@0.13.0)
+      evm2-wasm: 0.1.0
+      webevm: 0.13.0
     transitivePeerDependencies:
       - bufferutil
       - mppx
@@ -1654,10 +1895,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@rocketh/verifier@0.20.4(@rocketh/node@0.27.0(rocketh@0.30.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7)':
+  '@rocketh/verifier@0.20.5(@rocketh/node@0.28.0(@webevm/devnode@0.2.0(webevm@0.13.0))(evm2-wasm@0.1.0)(rocketh@0.31.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(webevm@0.13.0)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7)':
     dependencies:
       '@rocketh/core': 0.31.0(typescript@6.0.3)(zod@4.6.7)
-      '@rocketh/node': 0.27.0(rocketh@0.30.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(zod@4.6.7)
+      '@rocketh/node': 0.28.0(@webevm/devnode@0.2.0(webevm@0.13.0))(evm2-wasm@0.1.0)(rocketh@0.31.0(typescript@6.0.3)(zod@4.6.7))(typescript@6.0.3)(webevm@0.13.0)(zod@4.6.7)
       '@types/fs-extra': 11.0.4
       '@types/qs': 6.15.1
       chalk: 6.0.0
@@ -1688,16 +1929,28 @@ snapshots:
 
   '@scure/base@1.2.6': {}
 
+  '@scure/base@2.5.1': {}
+
   '@scure/bip32@1.7.0':
     dependencies:
       '@noble/curves': 1.9.1
       '@noble/hashes': 1.8.0
       '@scure/base': 1.2.6
 
+  '@scure/bip32@2.5.0':
+    dependencies:
+      '@noble/curves': 2.5.0
+      '@noble/hashes': 2.5.0
+      '@scure/base': 2.5.1
+
   '@scure/bip39@1.6.0':
     dependencies:
       '@noble/hashes': 1.8.0
       '@scure/base': 1.2.6
+
+  '@scure/bip39@2.5.0':
+    dependencies:
+      '@noble/hashes': 2.5.0
 
   '@solidity-parser/parser@0.20.2': {}
 
@@ -1726,6 +1979,18 @@ snapshots:
   '@types/ws@8.18.2':
     dependencies:
       '@types/node': 26.6.11
+
+  '@webevm/devnode@0.2.0(webevm@0.13.0)':
+    dependencies:
+      '@eip-1193/over-port': 0.2.1
+      '@ethereumjs/common': 10.2.0
+      '@ethereumjs/tx': 10.2.0
+      '@ethereumjs/util': 10.2.0
+      '@noble/curves': 2.5.2
+      '@noble/hashes': 2.5.1
+      '@scure/bip32': 2.5.0
+      '@scure/bip39': 2.5.0
+      webevm: 0.13.0
 
   abitype@1.2.3(typescript@6.0.3)(zod@4.6.7):
     optionalDependencies:
@@ -1867,6 +2132,14 @@ snapshots:
       '@esbuild/win32-x64': 0.28.2
 
   eventemitter3@5.0.1: {}
+
+  eventemitter3@5.0.4: {}
+
+  evm-wasm-loader@0.1.0: {}
+
+  evm2-wasm@0.1.0:
+    dependencies:
+      evm-wasm-loader: 0.1.0
 
   expand-vars@0.1.0:
     dependencies:
@@ -2039,6 +2312,8 @@ snapshots:
 
   lodash@4.18.1: {}
 
+  lru-cache@11.0.2: {}
+
   math-intrinsics@1.1.0: {}
 
   merge2@1.4.1: {}
@@ -2161,7 +2436,11 @@ snapshots:
 
   reusify@1.1.0: {}
 
-  rocketh@0.30.0(typescript@6.0.3)(zod@4.6.7):
+  revm-wasm@0.7.0:
+    dependencies:
+      evm-wasm-loader: 0.1.0
+
+  rocketh@0.31.0(typescript@6.0.3)(zod@4.6.7):
     dependencies:
       '@eip-1193/jsonrpc-provider': 0.6.0
       '@rocketh/core': 0.31.0(typescript@6.0.3)(zod@4.6.7)
@@ -2263,6 +2542,24 @@ snapshots:
       rxjs: 7.8.2
     transitivePeerDependencies:
       - debug
+      - supports-color
+
+  webevm@0.13.0:
+    dependencies:
+      '@eip-1193/over-port': 0.2.1
+      '@ethereumjs/block': 10.2.0
+      '@ethereumjs/common': 10.2.0
+      '@ethereumjs/evm': 10.2.0
+      '@ethereumjs/mpt': 10.2.0
+      '@ethereumjs/rlp': 10.2.0
+      '@ethereumjs/statemanager': 10.2.0
+      '@ethereumjs/tx': 10.2.0
+      '@ethereumjs/util': 10.2.0
+      '@ethereumjs/vm': 10.2.0
+      '@noble/hashes': 2.5.1
+      evm-wasm-loader: 0.1.0
+      revm-wasm: 0.7.0
+    transitivePeerDependencies:
       - supports-color
 
   which@2.0.2:

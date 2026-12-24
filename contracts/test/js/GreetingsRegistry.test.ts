@@ -107,22 +107,15 @@ describe('GreetingsRegistry', function () {
 			const {env, GreetingsRegistry, unnamedAccounts} = await loadFixture();
 			const user = unnamedAccounts[0];
 
-			// On anvil the transaction is mined and reverts, and rocketh reports its status, not
-			//  the revert reason (Hardhat's in-process network threw with the reason instead).
+			// with a gas limit given, the transaction is mined and reverts, and rocketh names the reason
 			await expect(
 				env.execute(GreetingsRegistry, {
 					functionName: 'setMessage',
 					args: [''],
 					account: user,
+					gas: 1000000n,
 				}),
-			).toBeRejectedWith('did not succeed');
-
-			// the reason, from a simulation of the same call
-			await expect(
-				env.viem.getContract(GreetingsRegistry).simulate.setMessage([''], {
-					account: user,
-				}),
-			).toBeRejectedWith(`InvalidMessage`);
+			).toBeRejectedWith(`InvalidMessage("")`);
 		});
 	});
 });
