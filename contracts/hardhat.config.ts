@@ -50,6 +50,8 @@ const config: HardhatUserConfig = {
 			// Note that if you set these env variable to have the value: "SECRET" it will be like using:
 			//  configVariable('SECRET_ETH_NODE_URI_<network>')
 			//  configVariable('SECRET_MNEMONIC_<network>')
+			// The accounts of a network that declares `localAccounts` in rocketh/config.ts come from
+			//  there instead, and "SECRET" does not apply to its mnemonic (see README.md)
 			addNetworksFromKnownList(
 				// this add network for each respective env var found (ETH_NODE_URI_<network>)
 				// it will also read MNEMONIC_<network> to populate the accounts
