@@ -415,6 +415,12 @@ Set `SECRET` as the value to use Hardhat's secret store:
 ETH_NODE_URI_mainnet=SECRET  # Uses configVariable('SECRET_ETH_NODE_URI_mainnet')
 ```
 
+`MNEMONIC_<network>=SECRET` works the same way, but not for a network that declares `localAccounts` in `rocketh/config.ts`, as `sepolia` does: there, leave the variable unset and its value is found in the keystore. If you had `MNEMONIC_sepolia=SECRET`, remove that line and rename the stored secret (in `contracts/`):
+
+```bash skip
+pnpm hardhat keystore rename SECRET_MNEMONIC_sepolia MNEMONIC_sepolia
+```
+
 ## Adding a Web Frontend
 
 Since this is a monorepo, you can easily add a web frontend:
