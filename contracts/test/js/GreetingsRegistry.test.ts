@@ -2,7 +2,6 @@ import {expect} from 'earl';
 import {describe, it} from 'node:test';
 import {network} from 'hardhat';
 import {setupFixtures} from './utils/index.js';
-import {encodeErrorResult} from 'viem';
 
 const {provider, networkHelpers} = await network.create();
 const {deployAll} = setupFixtures(provider);
@@ -122,13 +121,9 @@ describe('GreetingsRegistry', function () {
 				}),
 			).toBeRejectedWith(
 				// GreetingsRegistry is compiled by the package we depend on, not by
-				// this project, so Hardhat cannot name the error in its message:
-				// it gives the revert data, which we encode from the imported ABI.
-				encodeErrorResult({
-					abi: GreetingsRegistry.abi,
-					errorName: 'InvalidMessage',
-					args: [''],
-				}),
+				// this project, so Hardhat cannot name the error: rocketh does, from
+				// the ABI in the deployment.
+				`setMessage on GreetingsRegistry reverted with InvalidMessage("")`,
 			);
 		});
 	});
