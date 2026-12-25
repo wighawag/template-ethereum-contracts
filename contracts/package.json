@@ -16,22 +16,22 @@
 		"deployments"
 	],
 	"dependencies": {
-		"@rocketh/deploy": "^0.22.10",
-		"@rocketh/proxy": "^0.22.5",
-		"@rocketh/read-execute": "^0.23.6",
-		"@rocketh/unknown-signer": "^0.20.8",
-		"@rocketh/viem": "^0.20.10"
+		"@rocketh/deploy": "^0.22.11",
+		"@rocketh/proxy": "^0.22.6",
+		"@rocketh/read-execute": "^0.23.7",
+		"@rocketh/unknown-signer": "^0.20.9",
+		"@rocketh/viem": "^0.20.11"
 	},
 	"peerDependencies": {
-		"rocketh": "^0.31.0",
+		"rocketh": "^0.33.0",
 		"viem": "^2.57.12"
 	},
 	"devDependencies": {
-		"@rocketh/doc": "^0.19.40",
-		"@rocketh/export": "^0.24.2",
-		"@rocketh/forge": "^0.1.5",
-		"@rocketh/node": "^0.28.0",
-		"@rocketh/verifier": "^0.20.5",
+		"@rocketh/doc": "^0.19.41",
+		"@rocketh/export": "^0.24.4",
+		"@rocketh/forge": "^0.1.7",
+		"@rocketh/node": "^0.29.0",
+		"@rocketh/verifier": "^0.20.6",
 		"@types/node": "^26.6.6",
 		"@webevm/devnode": "^0.2.0",
 		"as-soon": "^0.1.6",
@@ -43,7 +43,7 @@
 		"prettier": "^3.10.1",
 		"prettier-plugin-solidity": "^2.4.1",
 		"purgatory": "^0.0.8",
-		"rocketh": "^0.31.0",
+		"rocketh": "^0.33.0",
 		"set-defaults": "^0.0.5",
 		"slippy": "^0.3.1",
 		"tsx": "^4.23.15",

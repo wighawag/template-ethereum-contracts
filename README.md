@@ -335,20 +335,21 @@ export default deployScript(
 
 ### TypeScript Tests
 
-Located in `contracts/test/js/`, using Node.js test runner and `earl` assertions. `setupFixtures` (in `test/js/utils/`) creates a chain in the test's process (with `createInProcessChain` from `@rocketh/node`), runs the deploy scripts on it once, and gives each test that state back with `evm_snapshot` / `evm_revert`:
+Located in `contracts/test/js/`, using Node.js test runner and `earl` assertions. `setupFixtures` (in `test/js/utils/`) creates a chain in the test's process (with `createInProcessChain` from `@rocketh/node`); `loadFixture(deployAll)` (made by its `createFixtureLoader`) runs the deploy scripts on it once, and gives each test the state they left:
 
 ```typescript skip
 import { expect } from "earl";
 import { after, describe, it } from "node:test";
 import { setupFixtures } from "./utils/index.js";
 
-const { loadFixture, close } = await setupFixtures();
+const { loadFixture, deployAll, close } = await setupFixtures();
 
 describe("GreetingsRegistry", function () {
   after(close);
 
   it("should set and retrieve messages", async function () {
-    const { env, GreetingsRegistry, unnamedAccounts } = await loadFixture();
+    const { env, GreetingsRegistry, unnamedAccounts } =
+      await loadFixture(deployAll);
 
     const greeter = unnamedAccounts[0];
     await env.execute(GreetingsRegistry, {
